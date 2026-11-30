@@ -1,6 +1,15 @@
 return {
 	{
 		"akinsho/toggleterm.nvim",
+		cmd = { "ToggleTerm", "ToggleTermToggleAll", "TermExec" },
+		keys = {
+			{ "<C-t>", mode = { "n", "t" }, desc = "ToggleTerm" },
+			{ "<leader>tf", "<Cmd>ToggleTerm direction=float<CR>", desc = "ToggleTerm Float" },
+			{ "<leader>th", "<Cmd>ToggleTerm direction=horizontal<CR>", desc = "ToggleTerm Horizontal split" },
+			{ "<leader>tv", "<Cmd>ToggleTerm direction=vertical<CR>", desc = "ToggleTerm Vertical split" },
+			{ "<leader>tt", "<Cmd>ToggleTerm direction=tab<CR>", desc = "ToggleTerm Tab split" },
+			{ "<leader>ta", "<Cmd>ToggleTermToggleAll<CR>", desc = "ToggleTerm ToggleAll" },
+		},
 		config = function()
 			require("toggleterm").setup({
 				size = function(term)
@@ -35,18 +44,6 @@ return {
 				insert_mappings = true,
 				shading_factor = -10,
 			})
-			local keymap = vim.keymap.set
-			-- keymap({ "n", "t" }, "<leader>`", "<Cmd>ToggleTerm<CR>", { desc = "ToggleTerm" })
-			keymap("n", "<leader>tf", "<Cmd>ToggleTerm direction=float<CR>", { desc = "ToggleTerm Float" })
-			keymap(
-				"n",
-				"<leader>th",
-				"<Cmd>ToggleTerm direction=horizontal<CR>",
-				{ desc = "ToggleTerm Horizontal split" }
-			)
-			keymap("n", "<leader>tv", "<Cmd>ToggleTerm direction=vertical<CR>", { desc = "ToggleTerm Vertical split" })
-			keymap("n", "<leader>tt", "<Cmd>ToggleTerm direction=tab<CR>", { desc = "ToggleTerm Tab split" })
-			keymap("n", "<leader>ta", "<Cmd>ToggleTermToggleAll<CR>", { desc = "ToggleTerm ToggleAll" })
 
 			function _G.set_terminal_keymaps()
 				local opts = { buffer = 0 }

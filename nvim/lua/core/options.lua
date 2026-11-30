@@ -39,7 +39,7 @@ opt.foldcolumn = "1"
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldenable = true
-opt.fillchars = [[eob: ,fold: ,foldopen:,foldsep:│,foldclose:]]
+opt.fillchars = [[eob: ,fold: ,foldopen:,foldsep:│,foldinner:│,foldclose:]]
 
 -- 外观
 opt.termguicolors = true

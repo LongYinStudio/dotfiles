@@ -1,58 +1,11 @@
 return {
 	"kevinhwang91/nvim-ufo",
-	event = { "BufRead" },
+	event = { "BufReadPost", "BufNewFile" },
 	dependencies = {
 		"kevinhwang91/promise-async",
-		{
-			"luukvbaal/statuscol.nvim",
-			config = function()
-				local builtin = require("statuscol.builtin")
-				require("statuscol").setup({
-					ft_ignore = {
-						"neo-tree",
-						"NvimTree",
-						"alpha",
-						"undotree",
-						"diff",
-						"git",
-						"fzf",
-						"toggleterm",
-						"dashboard",
-						"dapui_watches",
-						"dap-repl",
-						"dapui_console",
-						"dapui_stacks",
-						"dapui_breakpoints",
-						"dapui_scopes",
-						"help",
-						"vim",
-						"dashboard",
-						"Trouble",
-						"noice",
-						"lazy",
-						"nvdash",
-						"toggleterm",
-						"Outline",
-						"neotest",
-						"neotest-summary",
-						"neotest-output-panel",
-						"spectre_panel",
-						"TelescopePrompt",
-						"TelescopeResults",
-					},
-					relculright = true,
-					segments = {
-						{ text = { builtin.foldfunc }, click = "v:lua.ScFa" },
-						{ text = { "%s" }, click = "v:lua.ScSa" },
-						{ text = { builtin.lnumfunc, " " }, click = "v:lua.ScLa" },
-					},
-				})
-			end,
-		},
 	},
 	keys = {
-		-- NOTE: 最常用的是za（切换当前/全部），zc/zC（折叠当前/全部）zo/zO（打开当前/全部）
-		-- NOTE: 还有很多快捷键没有自定义，按z后which-key会提示
+		-- NOTE: 最常用的是 za（切换当前），zc/zC（折叠当前/全部），zo/zO（打开当前/全部）
 		{
 			"zR",
 			function()
@@ -118,7 +71,10 @@ return {
 		},
 	},
 	opts = {
-		provider_selector = function()
+		provider_selector = function(_, _, buftype)
+			if buftype ~= "" then
+				return ""
+			end
 			return { "treesitter", "indent" }
 		end,
 		fold_virt_text_handler = function(virtText, lnum, endLnum, width, truncate)

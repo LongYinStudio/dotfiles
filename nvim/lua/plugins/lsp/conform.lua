@@ -2,6 +2,11 @@
 return {
 	{
 		"stevearc/conform.nvim",
+		event = { "BufWritePre" },
+		cmd = { "ConformInfo", "InstallAllFormatter" },
+		init = function()
+			vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+		end,
 		config = function()
 			require("conform").setup({
 				format_on_save = {

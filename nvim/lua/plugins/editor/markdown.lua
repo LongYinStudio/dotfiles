@@ -11,26 +11,25 @@ return {
 		-- 	end,
 	},
 	{
-		"MeanderingProgrammer/markdown.nvim", -- 类似的https://github.com/OXY2DEV/markview.nvim
-		main = "render-markdown",
-		name = "render-markdown", -- Only needed if you have another plugin named markdown.nvim
-		-- dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" }, -- if you use the mini.nvim suite
-		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
-		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" }, -- if you prefer nvim-web-devicons
+		"MeanderingProgrammer/render-markdown.nvim", -- 类似的 https://github.com/OXY2DEV/markview.nvim
+		name = "render-markdown",
+		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
 		ft = { "markdown" },
+		cmd = { "RenderMarkdown" },
+		keys = {
+			{ "<leader>Tm", "<cmd>RenderMarkdown buf_toggle<cr>", ft = "markdown", desc = "Toggle Render Markdown" },
+		},
+		---@module 'render-markdown'
+		---@type render.md.UserConfig
 		opts = {
+			latex = { enabled = false },
+			completions = { lsp = { enabled = true } },
 			heading = {
-				-- default:
-				-- signs = { "󰫎 " },
-				-- icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },
-
-				-- icons = { "󰫎 " },
 				icons = { "󰉫 ", "󰉬 ", "󰉭 ", "󰉮 ", "󰉯 ", "󰉰 " },
 				signs = { "#1", "#2", "#3", "#4", "#5", "#6" },
-				-- signs = { "━ " },
 			},
 			pipe_table = {
-				border = { "╭", "┬", "╮", "├", "┼", "┤", "╰", "┴", "╯", "│", "─" },
+				preset = "round",
 			},
 		},
 	},

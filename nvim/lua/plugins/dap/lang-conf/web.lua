@@ -36,7 +36,7 @@ local enter_launch_url = function()
 	return coroutine.create(function()
 		vim.ui.input({ prompt = "Enter URL: ", default = "http://localhost:" }, function(url)
 			if url == nil or url == "" then
-				return
+				coroutine.resume(co, dap.ABORT)
 			else
 				coroutine.resume(co, url)
 			end

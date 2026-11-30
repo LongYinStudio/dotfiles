@@ -1,6 +1,7 @@
 -- 高亮撤销和恢复
 return {
 	"tzachar/highlight-undo.nvim",
+	event = { "BufReadPost", "BufNewFile" },
 	opts = {
 		hlgroup = "HighlightUndo",
 		duration = 300,

@@ -11,7 +11,7 @@ return {
 				inline = true,
 			},
 		},
-		bigfile = { enabled = false },
+		bigfile = { enabled = true }, -- 超大文件自动关闭 LSP/缩进线/动画等重功能，防止卡顿
 		dashboard = { enabled = false },
 		explorer = { enabled = false },
 		indent = {

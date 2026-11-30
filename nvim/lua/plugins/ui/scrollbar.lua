@@ -2,25 +2,23 @@ return {
 	"petertriho/nvim-scrollbar",
 	enabled = not vim.g.vscode,
 	event = "VeryLazy",
-	config = function()
-		local scrollbar = require("scrollbar")
-		scrollbar.setup({
-			show_in_active_only = true,
-			handle = {
+	opts = {
+		marks = {
+			Search = { highlight = { fg = "#C9A554" } },
+			Error = { highlight = { fg = "#685742" } },
+			Warn = { highlight = { fg = "#B36D43" } },
+			Info = { highlight = { fg = "#5f875f" } },
+			Hint = { highlight = { fg = "#5f875f" } },
+			Misc = { highlight = { fg = "#bb7744" } },
+			Cursor = { text = { " " }, highlight = { fg = "#222222" } },
+		},
+		scrollbar = {
+			visibility = "active",
+			thumb = {
 				blend = 0,
 				text = " ",
-				color = "#1c1c1c",
-				color_nr = 234,
+				highlight = { bg = "#1c1c1c", ctermbg = 234 },
 			},
-			marks = {
-				Search = { color = "#C9A554" },
-				Error = { color = "#685742" },
-				Warn = { color = "#B36D43" },
-				Info = { color = "#5f875f" },
-				Hint = { color = "#5f875f" },
-				Misc = { color = "#bb7744" },
-				Cursor = { color = "#222222", text = " " },
-			},
-		})
-	end,
+		},
+	},
 }

@@ -1,49 +1,46 @@
--- 全局搜搜
--- 进入telescope页面会是插入模式，回到正常模式就可以用j和k来移动了
+-- 全局搜索
+-- 进入 telescope 页面默认是插入模式，按 <Esc> 回到正常模式后可用 j/k 移动、l 打开、q 关闭
 return {
 	"nvim-telescope/telescope.nvim",
+	cmd = "Telescope",
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 		{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
 	},
-	config = function()
-		local telescope = require("telescope")
-		local builtin = require("telescope.builtin")
-		local status, actions = pcall(require, "telescope.actions")
-		local action_layout = require("telescope.actions.layout")
-		if not status then
-			return
-		end
-
-		local keymap = vim.keymap.set
-		keymap("n", "<leader>ff", builtin.find_files, { desc = "Telescope Find Files" })
-		keymap("n", "<leader>fw", builtin.live_grep, { desc = "Telescope Live Grep" }) -- 环境里要安装ripgrep
-		keymap("n", "<leader>fb", builtin.buffers, { desc = "Telescope Find Buffers" })
-		keymap("n", "<leader>fh", builtin.help_tags, { desc = "Telescope Help Tags" })
-		keymap(
-			"n",
+	keys = {
+		{ "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Telescope Find Files" },
+		{ "<leader>fw", "<cmd>Telescope live_grep<cr>", desc = "Telescope Live Grep" }, -- 环境里要安装 ripgrep
+		{ "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Telescope Find Buffers" },
+		{ "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Telescope Help Tags" },
+		{
 			"<leader>fa",
-			"<cmd>Telescope find_files follow=true no_ignore=true hidden=true<CR>",
-			{ desc = "Telescope Find all files" }
-		)
-		keymap("n", "<leader>ft", function()
-			require("telescope.builtin").colorscheme({ enable_preview = true, ignore_builtins = true })
-		end, { desc = "Telescope find themes" })
-		keymap("n", "<leader>fo", "<cmd>Telescope oldfiles<CR>", { desc = "telescope find oldfiles" })
-		keymap("n", "<leader>gb", "<cmd>Telescope git_branches<CR>", { desc = "Telescope Git branches" })
-		keymap("n", "<leader>gc", "<cmd>Telescope git_commits<CR>", { desc = "Telescope Git commits (repository)" })
-		keymap("n", "<leader>gC", "<cmd>Telescope git_bcommits<CR>", { desc = "Telescope Git commits (current file)" })
-		keymap("n", "<leader>gt", "<cmd>Telescope git_status<CR>", { desc = "Telescope Git status" })
-
-		telescope.setup({
+			"<cmd>Telescope find_files follow=true no_ignore=true hidden=true<cr>",
+			desc = "Telescope Find all files",
+		},
+		{
+			"<leader>ft",
+			function()
+				require("telescope.builtin").colorscheme({ enable_preview = true, ignore_builtins = true })
+			end,
+			desc = "Telescope find themes",
+		},
+		{ "<leader>fo", "<cmd>Telescope oldfiles<cr>", desc = "Telescope find oldfiles" },
+		{ "<leader>gb", "<cmd>Telescope git_branches<cr>", desc = "Telescope Git branches" },
+		{ "<leader>gc", "<cmd>Telescope git_commits<cr>", desc = "Telescope Git commits (repository)" },
+		{ "<leader>gC", "<cmd>Telescope git_bcommits<cr>", desc = "Telescope Git commits (current file)" },
+		{ "<leader>gt", "<cmd>Telescope git_status<cr>", desc = "Telescope Git status" },
+	},
+	opts = function()
+		local actions = require("telescope.actions")
+		local action_layout = require("telescope.actions.layout")
+		return {
 			defaults = {
 				prompt_prefix = "  ",
-				-- selection_caret = " ",
 				selection_caret = "▍ ",
-				-- selection_caret = "  ",
+				path_display = { "truncate" },
+				file_ignore_patterns = { "^%.git/", "/%.git/" },
 				layout_config = {
-					-- preview_width = 0.6, -- 预览窗口相对于列表窗口的宽度，默认值为 0.5
-					preview_cutoff = 100, -- 预览窗口显示的最大行数，默认值为 80
+					preview_cutoff = 100, -- 预览窗口显示所需的最小列数
 				},
 				mappings = {
 					n = {
@@ -51,27 +48,23 @@ return {
 						["l"] = actions.file_edit,
 					},
 					i = {
-						["?"] = action_layout.toggle_preview,
+						["<M-p>"] = action_layout.toggle_preview,
 					},
 				},
-				-- telescope 会根据.gitignore忽略
-				-- file_ignore_patterns = {
-
-				-- },
 			},
-			-- extensions_list = { "themes", "terms" },
 			extensions = {
 				fzf = {
-					fuzzy = true, -- false will only do exact matching
-					override_generic_sorter = true, -- override the generic sorter
-					override_file_sorter = true, -- override the file sorter
-					case_mode = "smart_case", -- or "ignore_case" or "respect_case"
-					-- the default case_mode is "smart_case"
+					fuzzy = true,
+					override_generic_sorter = true,
+					override_file_sorter = true,
+					case_mode = "smart_case",
 				},
 			},
-		})
-		-- To get fzf loaded and working with telescope, you need to call
-		-- load_extension, somewhere after setup function:
-		require("telescope").load_extension("fzf")
+		}
+	end,
+	config = function(_, opts)
+		local telescope = require("telescope")
+		telescope.setup(opts)
+		telescope.load_extension("fzf")
 	end,
 }

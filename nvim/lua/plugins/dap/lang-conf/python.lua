@@ -2,41 +2,52 @@ local dap = require("dap")
 
 local function get_python()
 	local cwd = vim.uv.cwd()
-	local virtualenv = vim.fn.getenv("VIRTUAL_ENV")
+	local virtualenv = vim.env.VIRTUAL_ENV
 
-	if virtualenv ~= vim.NIL and virtualenv ~= "" then
+	if virtualenv and virtualenv ~= "" and vim.fn.executable(virtualenv .. "/bin/python") == 1 then
 		return virtualenv .. "/bin/python"
 	elseif vim.fn.executable(cwd .. "/venv/bin/python") == 1 then
 		return cwd .. "/venv/bin/python"
 	elseif vim.fn.executable(cwd .. "/.venv/bin/python") == 1 then
 		return cwd .. "/.venv/bin/python"
-	elseif vim.fn.executable(vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/scripts/python") then
-		return vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python" -- 软链接到python3的
 	end
 
-	return "/usr/bin/python"
+	local mason_python = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
+	if vim.fn.executable(mason_python) == 1 then
+		return mason_python
+	end
+
+	local sys_python = vim.fn.exepath("python3")
+	return sys_python ~= "" and sys_python or "/usr/bin/python3"
 end
 
-dap.adapters.python = {
-	type = "executable",
-	command = get_python(),
-	args = { "-m", "debugpy.adapter" },
-	options = {
-		source_filetype = "python",
-	},
-}
+dap.adapters.python = function(cb, config)
+	if config.request == "attach" then
+		local port = (config.connect or config).port
+		local host = (config.connect or config).host or "127.0.0.1"
+		cb({
+			type = "server",
+			port = assert(port, "`connect.port` is required for a python `attach` configuration"),
+			host = host,
+			options = { source_filetype = "python" },
+		})
+	else
+		cb({
+			type = "executable",
+			command = get_python(),
+			args = { "-m", "debugpy.adapter" },
+			options = { source_filetype = "python" },
+		})
+	end
+end
 
 dap.configurations.python = {
 	{
-		type = "python", -- the type here established the link to the adapter definition: `dap.adapters.python`
+		type = "python",
 		request = "launch",
 		name = "Launch file",
-		program = "${file}", -- This configuration will launch the current file if used.
+		program = "${file}",
 		console = "integratedTerminal",
-		-- args = function()
-		--     local input = vim.fn.input("Input args: ")
-		--     return require("user.dap.dap-util").str2argtable(input)
-		-- end,
-		pythonPath = get_python(),
+		pythonPath = get_python,
 	},
 }

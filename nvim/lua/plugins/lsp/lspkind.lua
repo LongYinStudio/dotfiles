@@ -1,6 +1,7 @@
 -- lsp 图标
 return {
 	"onsails/lspkind.nvim",
+	lazy = true,
 	config = function()
 		require("lspkind").init({
 			-- defines how annotations are shown

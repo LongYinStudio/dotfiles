@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	vim.fn.system({
 		"git",
 		"clone",
@@ -36,5 +36,19 @@ require("lazy").setup({
 		border = "rounded",
 		title = "Plugin Manager",
 		title_pos = "center",
+	},
+	-- 注意：rest.nvim 依赖 luarocks（lazy-rocks/rest.nvim），不要设置 rocks.enabled = false
+	performance = {
+		rtp = {
+			-- 禁用不需要的 Neovim 内置插件，加快启动（netrw 已由 nvim-tree 替代）
+			disabled_plugins = {
+				"gzip",
+				"netrwPlugin",
+				"tarPlugin",
+				"tohtml",
+				"tutor",
+				"zipPlugin",
+			},
+		},
 	},
 })
