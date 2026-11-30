@@ -145,12 +145,11 @@ local servers = {
 			},
 		},
 	},
-	jdtls = {}, -- jdtls 需要 jdk17
 	tinymist = {},
 }
 
 -- 取消部分 lsp 的自动安装
-local autoinstall_excluded_servers = { "dockerls", "tailwindcss", "pyright", "yamlls", "jdtls", "tinymist" }
+local autoinstall_excluded_servers = { "dockerls", "tailwindcss", "pyright", "yamlls", "tinymist" }
 
 return {
 	{ "b0o/SchemaStore.nvim", lazy = true },
@@ -206,8 +205,8 @@ return {
 					return not vim.tbl_contains(autoinstall_excluded_servers, server_name)
 				end, vim.tbl_keys(servers)),
 				automatic_enable = {
-					-- 避免同时启用 ts_ls 与 vtsls 造成 TypeScript 服务冲突
-					exclude = { "ts_ls" },
+					-- 避免同时启用 ts_ls 与 vtsls 造成 TypeScript 服务冲突；jdtls 交由 nvim-jdtls 单独接管
+					exclude = { "ts_ls", "jdtls" },
 				},
 			})
 
