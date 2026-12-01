@@ -1,183 +1,381 @@
-set t_Co=256
-set encoding=UTF-8
-set fileencoding=UTF-8
-if has("termguicolors")
-	set termguicolors
-endif
-syntax on "语法高亮
-set hlsearch "查找结果高亮
-set incsearch "查找相关配置
-set ignorecase "查找相关配置
-set smartcase "查找相关配置
-set background=dark
-set mouse=a "启用鼠标
-set mousehide " Hide the mouse cursor while typing
-set number "显示行号
-set relativenumber "相对行号，对跳转行号有帮助
-set tabstop=2 "按tap键自动缩进4个空格
-set softtabstop=2 "tap转为4个空格
-set shiftwidth=2 "按》增加一级缩进 按《取消一级缩机 按==取消全部缩进,每一级的字符数
-set autoindent "换行自动缩
-set cindent "按照C语言语法缩进,自动调整缩机长度
-set cursorline "光标所在行高亮
-set ruler "在状态栏显示光标的当前位置（位于哪一行哪一列）
-set clipboard=unnamedplus " 使用系统剪切版 -> Vim
-set clipboard=unnamed " Vim -> 系统剪切版
-set nocompatible " 去除编辑mode限制
-filetype off " 移除默认的filetype检测，必须位于插件包括之前
-set splitright " create new horizontal split on the right
-set splitbelow " create new vertical split below the current window
-"set wrap           " 自动换行
-"set nowrap         " 不自动换行
-set linebreak       " 整词换行
-set whichwrap=b,s,<,>,[,]
-" 自动补全配置
-" 让Vim的补全菜单行为与一般IDE一致(参考VimTip1228)
-set completeopt=longest,menu
-" 增强模式中的命令行自动完成操作
-set wildmenu
-" 命令行下按tab键自动完成
-set wildmode=list:longest,full
-" tab键的自动完成现在会忽略这些
-set wildignore+=.git,.hg
-set wildignore+=*.class,*.jar
-set wildignore+=node_modules
-" 补全源优先级
-set complete=.,w,b,u,t,i
-" 补全菜单高度
-set pumheight=10
-" 高亮显示匹配括号
-set showmatch
-set matchpairs=(:),{:},[:],':',\":\"
-set matchtime=1
-" 禁用 Vi 兼容模式，启用增强的 Vim 功能
+" ============================================================================
+" Vim Configuration (Server & Daily Use, aligned with Neovim workflow)
+" ============================================================================
+
 set nocompatible
-" 其他
-filetype on
-filetype plugin on
-filetype indent on
 
-let mapleader=" " "定义leader键
+" ----------------------------------------------------------------------------
+" 1. Encoding & Filetype
+" ----------------------------------------------------------------------------
+set encoding=utf-8
+set fileencoding=utf-8
+set fileencodings=utf-8,ucs-bom,gb18030,gbk,gb2312,cp936,latin1
+syntax enable
+filetype plugin indent on
 
-nmap <leader>nh :set nohlsearch<CR> "--> 退出搜索高亮
-nmap <leader>wv <C-w>v
-nmap <leader>wh <C-w>s
-nmap <leaedr>wd <C-w>c
-nmap <C-h> <C-w>h
-nmap <C-j> <C-w>j
-nmap <C-k> <C-w>k
-nmap <C-l> <C-w>l
-nnoremap <C-S-Left> <C-w><
-nnoremap <C-S-Right> <C-w>>
-nnoremap <C-S-Up> <C-w>+
-nnoremap <C-S-Down> <C-w>-
+" ----------------------------------------------------------------------------
+" 2. UI & Appearance
+" ----------------------------------------------------------------------------
+set t_Co=256
+set background=dark
+if has('termguicolors') && &term !=# 'linux'
+  if &term =~# '^\%(tmux\|screen\)'
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  endif
+  set termguicolors
+endif
+
+set number
+set relativenumber
+set cursorline
+set ruler
+set laststatus=2
+set showcmd
+set showmode
+set scrolloff=5
+set sidescrolloff=8
+if exists('+signcolumn')
+  set signcolumn=yes
+endif
+
+" ----------------------------------------------------------------------------
+" 3. Indentation & Editing Behavior
+" ----------------------------------------------------------------------------
+set tabstop=2
+set softtabstop=2
+set shiftwidth=2
+set expandtab
+set autoindent
+set smartindent
+set backspace=indent,eol,start
+set hidden
+set confirm
+set nowrap
+set linebreak
+set whichwrap=b,s,<,>,[,]
+set splitright
+set splitbelow
+set mouse=a
+set mousehide
+set updatetime=300
+set timeoutlen=400
+set ttimeoutlen=10
+
+" 搜索行为
+set hlsearch
+set incsearch
+set ignorecase
+set smartcase
+
+" 括号匹配
+set showmatch
+set matchpairs=(:),{:},[:],':',":"
+set matchtime=1
+
+" 命令行与补全增强
+set wildmenu
+if has('patch-8.0.1200') || v:version >= 800
+  set wildmode=longest:full,full
+else
+  set wildmode=list:longest,full
+endif
+set wildignore+=.git,.hg,.svn,*.class,*.jar,*.o,*.pyc,node_modules
+set path+=**
+set pumheight=10
+set complete=.,w,b,u,t
+if has('patch-7.4.775') || v:version >= 800
+  set completeopt=menuone,noinsert,noselect
+else
+  set completeopt=menuone,longest
+endif
+set shortmess+=c
+
+" 剪贴板（有图形剪贴板时启用，SSH 环境配合下方的 vim-oscyank）
+if has('clipboard')
+  if has('unnamedplus')
+    set clipboard=unnamedplus,unnamed
+  else
+    set clipboard=unnamed
+  endif
+endif
+
+" ----------------------------------------------------------------------------
+" 4. Undo / Swap / Backup Directories (避免在工作目录留下 .swp)
+" ----------------------------------------------------------------------------
+for s:dir in ['~/.vim/undo', '~/.vim/swap', '~/.vim/backup']
+  let s:expanded = expand(s:dir)
+  if !isdirectory(s:expanded)
+    silent! call mkdir(s:expanded, 'p', 0700)
+  endif
+endfor
+set directory^=$HOME/.vim/swap//
+set backupdir^=$HOME/.vim/backup//
+if has('persistent_undo')
+  set undodir=$HOME/.vim/undo//
+  set undofile
+endif
+
+" ----------------------------------------------------------------------------
+" 5. Keymaps (对齐 Neovim 习惯)
+" ----------------------------------------------------------------------------
+let mapleader = " "
+let maplocalleader = "\\"
+
+" 快速命令与退出插入模式
 nnoremap ; :
-nnoremap c "_c
-vnoremap c "_c
-nnoremap d "_d
-vnoremap d "_d
-nnoremap s "_s
-vnoremap s "_s
-nnoremap x "_x
-vnoremap x "_x
+xnoremap ; :
 inoremap jk <Esc>
-" 调整缩进后自动选中，方便再次操作
-vnoremap < <gv
-vnoremap > >gv
-map <leader>t :terminal<CR>
 
-"先安装 vim-plug
-call plug#begin('~/.vim/plugged')
-Plug 'joshdick/onedark.vim'
-Plug 'preservim/nerdtree' "vim旁边的路径目录
-Plug 'SirVer/ultisnips' "snippets
-Plug 'honza/vim-snippets'
-Plug 'jiangmiao/auto-pairs' "自动补全()、{}等等
-Plug 'easymotion/vim-easymotion' "跳转
-Plug 'vim-airline/vim-airline' "airline
-Plug 'vim-airline/vim-airline-themes' "airline-theme
-Plug 'ryanoasis/vim-devicons' "图标
-Plug 'gorodinskiy/vim-coloresque' " css/less/sass/html color preview for vim. https://github.com/gko/vim-coloresque
-Plug 'Yggdroot/indentLine'
-Plug 'vim-scripts/AutoComplPop'
-Plug 'scrooloose/nerdcommenter'
-Plug 'christoomey/vim-tmux-navigator'
-Plug 'mg979/vim-visual-multi', {'branch': 'master'}
-Plug 'Yggdroot/LeaderF'
-call plug#end()
+" 取消搜索高亮
+nnoremap <silent> <leader>nh :nohlsearch<CR>
+nnoremap <silent> <leader>H :nohlsearch<CR>
 
-"nerdtree
-map <leader>e :NERDTreeToggle<CR>
-map <leader>f :NERDTreeFind<CR>
+" 保存文件（若终端拦截 <C-s>，可在 shell 配置 stty -ixon）
+nnoremap <silent> <C-s> :w<CR>
+inoremap <silent> <C-s> <C-o>:w<CR>
+xnoremap <silent> <C-s> <Esc>:w<CR>gv
 
-"snippets快捷键
-let g:UltiSnipsExpandTrigger="<c-t>"
-let g:UltiSnipsJumpForwardTrigger="<c-d>"
-let g:UltiSnipsJumpBackwardTrigger="<c-a>"
-let g:UltiSnipsEditSplit="vertical"
-" let g:UltiSnipsSnippetDirectories = [$HOME.'/.config/nvim/Ultisnips/', $HOME.'/.config/nvim/plugged/vim-snippets/UltiSnips/'] 自定义snippets
-let g:UltiSnipsSnippetDirectories = [$HOME.'/.config/nvim/snippets/']
+" 插入模式行首/行尾跳转
+inoremap <C-a> <Home>
+inoremap <C-e> <End>
 
-"easymotion
-nmap f <Plug>(easymotion-s2)
+" 视觉模式：H/L 到行首行尾，缩进后保持选中
+xnoremap H 0
+xnoremap L $
+xnoremap < <gv
+xnoremap > >gv
 
-"vim-airline
-set laststatus=2 " 始终显示状态栏
-let g:airline#extensions#tabline#enabled=1
-let g:airline_theme='onedark'
-let g:airline_powerline_fonts=1
-nmap <leader>1 <Plug>AirlineSelectTab1
-nmap <leader>2 <Plug>AirlineSelectTab2
-nmap <leader>3 <Plug>AirlineSelectTab3
-nmap <leader>4 <Plug>AirlineSelectTab4
-nmap <leader>5 <Plug>AirlineSelectTab5
-nmap <leader>6 <Plug>AirlineSelectTab6
-nmap <leader>7 <Plug>AirlineSelectTab7
-nmap <leader>8 <Plug>AirlineSelectTab8
-nmap <leader>9 <Plug>AirlineSelectTab9
-nmap <leader>0 <Plug>AirlineSelectTab0
-nmap H <Plug>AirlineSelectPrevTab
-nmap L <Plug>AirlineSelectNextTab
+" 黑洞寄存器（保留 s/x 原生行为）
+nnoremap c "_c
+xnoremap c "_c
+nnoremap C "_C
+xnoremap C "_C
+nnoremap d "_d
+xnoremap d "_d
+nnoremap D "_D
+xnoremap D "_D
 
-" AutoComplPop
-let g:acp_enableAtStartup = 1
+" 窗口管理与切换
+nnoremap <leader>wv <C-w>v
+nnoremap <leader>wh <C-w>s
+nnoremap <leader>wd <C-w>c
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+nnoremap <silent> <C-Up> :resize +2<CR>
+nnoremap <silent> <C-Down> :resize -2<CR>
+nnoremap <silent> <C-Left> :vertical resize -2<CR>
+nnoremap <silent> <C-Right> :vertical resize +2<CR>
 
-" nerdcommenter
-let g:NERDCreateDefaultMappings = 0
-let g:NERDSpaceDelims = 1
-vmap gc <plug>NERDCommenterToggle
-nmap gcc <plug>NERDCommenterToggle
+" Buffer 切换
+nnoremap <silent> H :bprevious<CR>
+nnoremap <silent> L :bnext<CR>
+nnoremap <silent> [b :bprevious<CR>
+nnoremap <silent> ]b :bnext<CR>
+nnoremap <silent> <leader>bc :bdelete<CR>
 
-" LeaderF
-nnoremap <leader>ff :LeaderfFile .<cr>
-let g:Lf_WildIgnore = {
-            \ 'dir': ['.svn','.git','.hg','.vscode','.wine','.deepinwine','.oh-my-zsh'],
-            \ 'file': ['*.sw?','~$*','*.bak','*.exe','*.o','*.so','*.py[co]']
-            \}
-let g:Lf_UseCache = 0
+" 新建文件 & 终端
+nnoremap <silent> <leader>F :enew<CR>
+if exists(':terminal')
+  nnoremap <leader>t :terminal<CR>
+endif
 
-silent! colorscheme onedark
+" 实用开关（Toggle）与清理
+nnoremap <silent> <leader>Tw :setlocal wrap!<CR>:setlocal wrap?<CR>
+nnoremap <silent> <leader>Tn :setlocal number! relativenumber!<CR>
+nnoremap <silent> <leader>Tp :setlocal paste!<CR>:setlocal paste?<CR>
+nnoremap <silent> <leader>Tm :let &mouse = (&mouse ==# 'a' ? '' : 'a')<CR>:echo 'mouse=' . (&mouse ==# '' ? 'off' : 'on')<CR>
+nnoremap <silent> <leader>cw :let _s=@/ <Bar> let _v=winsaveview() <Bar> %s/\s\+$//e <Bar> let @/=_s <Bar> call winrestview(_v) <Bar> echo 'Trailing whitespace cleaned'<CR>
 
-" vimrc文件修改之后自动加载, linux
-autocmd! bufwritepost .vimrc source %
-" vimrc文件修改之后自动加载, windows
-autocmd! bufwritepost _vimrc source %
+" 无插件时的兜底文件浏览与查找（安装插件后会被覆盖）
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+let g:netrw_winsize = 25
+nnoremap <silent> <leader>e :Lexplore<CR>
+nnoremap <leader>ff :find *
 
-" 定义函数AutoSetFileHead，自动插入文件头
-autocmd BufNewFile *.sh,*.bash exec ":call AutoSetFileHead()"
-function! AutoSetFileHead()
-    "如果文件类型为.sh文件
-    if &filetype == 'sh'
-        call setline(1, "\#!/bin/bash")
-    endif
+" 忘记用 sudo 打开只读系统文件时，输入 :w!! 提权保存
+cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <Bar> edit!
 
-    normal G
-    normal o
-    normal o
-endfunc
+" ----------------------------------------------------------------------------
+" 6. Plugins (vim-plug，无插件环境自动降级不报错)
+" ----------------------------------------------------------------------------
+let s:has_plug = filereadable(expand('~/.vim/autoload/plug.vim'))
+if s:has_plug
+  call plug#begin('~/.vim/plugged')
 
-" 保存文件时自动删除行尾空格或 Tab
-autocmd BufWritePre * :%s/\s\+$//e
+  " 外观与状态栏
+  Plug 'catppuccin/vim', { 'as': 'catppuccin' }
+  Plug 'itchyny/lightline.vim'
+  Plug 'mengelbrecht/lightline-bufferline'
 
-" 保存文件时自动删除末尾空行
-autocmd BufWritePre * :%s/^$\n\+\%$//ge
+  " 文件浏览与模糊搜索
+  Plug 'lambdalisue/fern.vim'
+  if executable('fzf')
+    Plug 'junegunn/fzf'
+  else
+    Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+  endif
+  Plug 'junegunn/fzf.vim'
+
+  " 编辑增强
+  Plug 'tpope/vim-commentary'
+  Plug 'tpope/vim-surround'
+  Plug 'tpope/vim-repeat'
+  Plug 'cohama/lexima.vim'
+  Plug 'justinmk/vim-sneak'
+  Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
+  Plug 'machakann/vim-highlightedyank'
+  Plug 'lifepillar/vim-mucomplete'
+
+  " Git、tmux 与服务器实用工具
+  Plug 'airblade/vim-gitgutter'
+  Plug 'tpope/vim-fugitive'
+  Plug 'tpope/vim-eunuch'
+  Plug 'ojroques/vim-oscyank', { 'branch': 'main' }
+  Plug 'christoomey/vim-tmux-navigator'
+
+  call plug#end()
+endif
+
+" ----------------------------------------------------------------------------
+" 7. Plugin Configurations (仅插件已安装时加载)
+" ----------------------------------------------------------------------------
+let s:plugged = expand('~/.vim/plugged')
+
+" 主题（Catppuccin Macchiato，未安装时回退原生安全配色）
+if isdirectory(s:plugged . '/catppuccin')
+  silent! colorscheme catppuccin_macchiato
+else
+  try
+    colorscheme habamax
+  catch
+    silent! colorscheme desert
+  endtry
+endif
+
+" lightline + bufferline
+if isdirectory(s:plugged . '/lightline.vim')
+  set noshowmode
+  set showtabline=2
+  let g:lightline = {
+        \ 'colorscheme': isdirectory(s:plugged . '/catppuccin') ? 'catppuccin_macchiato' : 'wombat',
+        \ 'active': {
+        \   'left': [ [ 'mode', 'paste' ], [ 'gitbranch', 'readonly', 'filename', 'modified' ] ],
+        \   'right': [ [ 'lineinfo' ], [ 'percent' ], [ 'fileformat', 'fileencoding', 'filetype' ] ]
+        \ },
+        \ 'component_function': {
+        \   'gitbranch': 'LightlineGitBranch'
+        \ },
+        \ }
+  function! LightlineGitBranch() abort
+    return exists('*FugitiveHead') ? FugitiveHead() : ''
+  endfunction
+
+  if isdirectory(s:plugged . '/lightline-bufferline')
+    let g:lightline#bufferline#show_number = 2
+    let g:lightline#bufferline#shorten_path = 1
+    let g:lightline#bufferline#unnamed = '[No Name]'
+    let g:lightline.tabline = { 'left': [ ['buffers'] ], 'right': [ ['close'] ] }
+    let g:lightline.component_expand = { 'buffers': 'lightline#bufferline#buffers' }
+    let g:lightline.component_type = { 'buffers': 'tabsel' }
+    nmap <leader>1 <Plug>lightline#bufferline#go(1)
+    nmap <leader>2 <Plug>lightline#bufferline#go(2)
+    nmap <leader>3 <Plug>lightline#bufferline#go(3)
+    nmap <leader>4 <Plug>lightline#bufferline#go(4)
+    nmap <leader>5 <Plug>lightline#bufferline#go(5)
+    nmap <leader>6 <Plug>lightline#bufferline#go(6)
+    nmap <leader>7 <Plug>lightline#bufferline#go(7)
+    nmap <leader>8 <Plug>lightline#bufferline#go(8)
+    nmap <leader>9 <Plug>lightline#bufferline#go(9)
+    nmap <leader>0 <Plug>lightline#bufferline#go(10)
+  endif
+endif
+
+" fern.vim（侧边文件树）
+if isdirectory(s:plugged . '/fern.vim')
+  let g:fern#default_hidden = 1
+  nnoremap <silent> <leader>e :Fern . -drawer -toggle -width=32<CR>
+  nnoremap <silent> <leader>f :Fern . -drawer -reveal=% -width=32<CR>
+endif
+
+" fzf.vim（对齐 Neovim Telescope 键位）
+if isdirectory(s:plugged . '/fzf.vim')
+  nnoremap <silent> <leader>ff :Files<CR>
+  nnoremap <silent> <leader>fw :Rg<CR>
+  nnoremap <silent> <leader>fb :Buffers<CR>
+  nnoremap <silent> <leader>fh :Helptags<CR>
+  nnoremap <silent> <leader>fo :History<CR>
+  nnoremap <silent> <leader>gt :GFiles?<CR>
+endif
+
+" vim-sneak（类似 flash.nvim，保留原生 f 键）
+if isdirectory(s:plugged . '/vim-sneak')
+  let g:sneak#label = 1
+  let g:sneak#use_ic_scs = 1
+  let g:sneak#s_next = 1
+endif
+
+" vim-mucomplete（轻量纯 Vimscript 自动补全，兼容 lexima.vim 的回车）
+if isdirectory(s:plugged . '/vim-mucomplete')
+  let g:mucomplete#enable_auto_at_startup = 1
+  let g:mucomplete#completion_delay = 1
+  if isdirectory(s:plugged . '/lexima.vim')
+    augroup lexima_mucomplete_cr
+      autocmd!
+      autocmd VimEnter * inoremap <silent> <expr> <CR> pumvisible() ? "\<C-y>" : lexima#expand('<CR>', 'i')
+    augroup END
+  else
+    inoremap <expr> <CR> pumvisible() ? "\<C-y>" : "\<CR>"
+  endif
+endif
+
+" vim-oscyank（SSH 远程复制自动同步到本地剪贴板）
+if isdirectory(s:plugged . '/vim-oscyank')
+  nmap <leader>y <Plug>OSCYankOperator
+  nmap <leader>yy <leader>y_
+  vmap <leader>y <Plug>OSCYankVisual
+  if !has('clipboard') || $SSH_TTY !=# ''
+    augroup oscyank_auto
+      autocmd!
+      autocmd TextYankPost * if v:event.operator is# 'y' && v:event.regname is# '' | execute 'OSCYankRegister "' | endif
+    augroup END
+  endif
+endif
+
+" vim-highlightedyank
+if isdirectory(s:plugged . '/vim-highlightedyank')
+  let g:highlightedyank_highlight_duration = 200
+endif
+
+" ----------------------------------------------------------------------------
+" 8. Autocommands (全部放入 augroup 防止重载叠加)
+" ----------------------------------------------------------------------------
+augroup user_vimrc_autocmds
+  autocmd!
+
+  " 修改 vimrc 后自动重载
+  autocmd BufWritePost vimrc,.vimrc,_vimrc nested source $MYVIMRC
+
+  " 恢复上次打开的光标位置
+  autocmd BufReadPost *
+        \ if line("'\"") >= 1 && line("'\"") <= line("$") && &ft !~# 'commit' |
+        \   execute "normal! g`\"" |
+        \ endif
+
+  " 换行不自动延续注释（避免终端粘贴错乱）
+  autocmd BufEnter * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
+
+  " 文本类文件自动折行并开启拼写提示（可选）
+  autocmd FileType markdown,text,gitcommit setlocal wrap
+
+  " 新建 .sh 文件自动添加 shebang
+  autocmd BufNewFile *.sh,*.bash call setline(1, ['#!/usr/bin/env bash', '']) | normal! G
+augroup END
+
+" 本地机器覆盖配置（存在时加载）
+if filereadable(expand('~/.vimrc.local'))
+  source ~/.vimrc.local
+endif
