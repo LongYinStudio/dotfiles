@@ -9,11 +9,24 @@ return {
 		end,
 		config = function()
 			require("conform").setup({
-				format_on_save = {
-					timeout_ms = 500,
-					-- lsp_fallback = false,
-					lsp_format = "fallback",
-				},
+				-- format_on_save = {
+				-- 	timeout_ms = 500,
+				-- 	-- lsp_fallback = false,
+				-- 	lsp_format = "fallback",
+				-- },
+				format_on_save = function(bufnr)
+					local bufname = vim.api.nvim_buf_get_name(bufnr)
+
+					-- 如果路径中包含 /hypr/，则跳过保存时格式化
+					if bufname:match("/hypr/") then
+						return nil
+					end
+
+					return {
+						timeout_ms = 500,
+						lsp_format = "fallback",
+					}
+				end,
 				formatters_by_ft = {
 					vue = { "prettier" },
 					javascript = { "prettier" },

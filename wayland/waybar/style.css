@@ -1,282 +1,252 @@
+/* ============================================================================
+ * Waybar 样式表 (暗色毛玻璃悬浮栏 + 胶囊模块 + Cyan/Mint 主题点缀)
+ * ============================================================================ */
+
 * {
-  /* `otf-font-awesome` is required to be installed for icons */
   font-family:
-    JetBrainsMono Nerd Font,
-    FontAwesome,
-    Roboto,
-    Helvetica,
-    Arial,
+    "JetBrainsMono Nerd Font",
+    "Noto Sans CJK SC",
+    "Font Awesome 6 Free",
     sans-serif;
-  font-size: 14px;
-  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
 }
 
+/* 贴边全宽顶栏容器（与单窗口无间隙及多窗口布局都协调） */
 window#waybar {
-  background-color: rgba(43, 48, 59, 0.5);
-  /* border-bottom: 3px solid rgba(100, 114, 125, 0.5); */
-  color: #ffffff;
-  transition-property: background-color;
-  transition-duration: 0.5s;
-  border-radius: 0px;
+  background-color: rgba(17, 20, 29, 0.86);
+  color: #cdd6f4;
+  border-bottom: 1px solid rgba(137, 220, 235, 0.2);
+  border-radius: 0;
+  transition: background-color 0.3s ease;
 }
 
 window#waybar.hidden {
-  opacity: 0.2;
+  opacity: 0.25;
 }
 
-window#waybar > * {
-  margin: 6px 0px;
+/* 整体上下内边距 */
+.modules-left,
+.modules-center,
+.modules-right {
+  margin: 4px 6px;
 }
 
-/*
-window#waybar.empty {
-    background-color: transparent;
-}
-window#waybar.solo {
-    background-color: #FFFFFF;
-}
-*/
-
-window#waybar.termite {
-  background-color: #3f3f3f;
-}
-
-window#waybar.chromium {
-  background-color: #000000;
-  border: none;
-}
-
-button {
-  /* Use box-shadow instead of border so the text isn't offset */
-  box-shadow: inset 0 -3px transparent;
-  /* Avoid rounded borders under each button name */
-  border: none;
-  border-radius: 0;
-}
-
-/* https://github.com/Alexays/Waybar/wiki/FAQ#the-workspace-buttons-have-a-strange-hover-effect */
-button:hover {
-  background: inherit;
-  /* box-shadow: inset 0 -3px #ffffff; */
+/* ============================================================================
+ * 通用胶囊样式
+ * ============================================================================ */
+#custom-Arch,
+#workspaces,
+#submap,
+#window,
+#clock,
+#custom-playerctl,
+#custom-hyprpicker,
+#idle_inhibitor,
+#pulseaudio,
+#backlight,
+#network,
+#cpu,
+#memory,
+#temperature,
+#power-profiles-daemon,
+#battery,
+#tray,
+#custom-power {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #cdd6f4;
+  padding: 0 10px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-#pulseaudio:hover {
-  background-color: #a37800;
+#custom-Arch:hover,
+#clock:hover,
+#custom-playerctl:hover,
+#custom-hyprpicker:hover,
+#idle_inhibitor:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#network:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#power-profiles-daemon:hover,
+#battery:hover,
+#custom-power:hover {
+  background-color: rgba(255, 255, 255, 0.13);
+}
+
+/* ============================================================================
+ * 左侧：Arch 图标、工作区、子模式、窗口标题
+ * ============================================================================ */
+#custom-Arch {
+  font-size: 16px;
+  color: #89dceb;
+  padding: 0 12px;
 }
 
 #workspaces {
-  /* background-color: #90b1b1; */
-  background-color: #eee;
-  padding: 6px;
+  padding: 3px 4px;
 }
 
 #workspaces button {
-  font-weight: bold;
-  border-radius: 6px;
-  /* margin: 0 2px; */
-  /* margin: 5px; */
-  /* padding: 0 10px; */
-  /*background-color: #008c8c;*/
-  /*color: #ffffff;*/
+  padding: 0 8px;
+  margin: 0 2px;
+  border-radius: 7px;
+  color: #7f849c;
+  background-color: transparent;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 #workspaces button:hover {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#workspaces button.focused {
-  background-color: #64727d;
-  /* box-shadow: inset 0 -3px #ffffff; */
-}
-
-#workspaces button.urgent {
-  background-color: #eb4d4b;
+  color: #cdd6f4;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 #workspaces button.active {
-  color: #eb4d4b;
-  /* background-color: #eb4d4b; */
-  /* box-shadow: inset -3px -3px #ebeebe, inset 3px 3px #ebeebe; */
+  background: linear-gradient(135deg, #33ccff, #00ff99);
+  color: #11141d;
+  font-weight: 700;
+  padding: 0 12px;
 }
 
-#workspaces button.active label {
-  /* color: #ff0000; */
-  /* padding: 3px;  */
-  border-radius: 0px;
-  /* box-shadow: inset 0 -3px #ffffff; */
+#workspaces button.urgent {
+  background-color: #f38ba8;
+  color: #11141d;
 }
 
-#mode {
-  background-color: #64727d;
-  box-shadow: inset 0 -3px #ffffff;
-}
-
-#clock,
-#battery,
-#cpu,
-#memory,
-#disk,
-#temperature,
-#backlight,
-#network,
-#pulseaudio,
-#wireplumber,
-#custom-media,
-#tray,
-#mode,
-#idle_inhibitor,
-#scratchpad,
-#power-profiles-daemon,
-#mpd {
-  padding: 0 10px;
-  color: #ffffff;
-  /* margin: 6px 0px; */
+#submap {
+  background-color: rgba(250, 179, 135, 0.2);
+  color: #fab387;
+  border: 1px solid rgba(250, 179, 135, 0.4);
+  font-weight: 700;
 }
 
 #window {
-  padding: 0 10px;
-  border-radius: 10px;
+  background-color: transparent;
+  color: #a6adc8;
+  padding: 0 8px;
 }
 
-#workspaces {
-  margin: 0 4px;
-  /* box-shadow: inset 0 -3px #ffffff; */
+window#waybar.empty #window {
+  background-color: transparent;
+  padding: 0;
 }
 
-/* If workspaces is the leftmost module, omit left margin */
-.modules-left > widget:first-child > #workspaces {
-  margin-left: 0;
-}
-
-/* If workspaces is the rightmost module, omit right margin */
-.modules-right > widget:last-child > #workspaces {
-  margin-right: 0;
-}
-
+/* ============================================================================
+ * 中央：时钟
+ * ============================================================================ */
 #clock {
-  background-color: #64727d;
+  color: #eaf2ff;
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+/* ============================================================================
+ * 右侧：工具与系统状态着色
+ * ============================================================================ */
+#custom-playerctl {
+  color: #a6e3a1;
+  padding: 0 10px;
+}
+
+#custom-hyprpicker {
+  color: #f5c2e7;
+  padding: 0 10px;
+}
+
+#idle_inhibitor {
+  color: #7f849c;
+  padding: 0 10px;
+}
+
+#idle_inhibitor.activated {
+  background-color: rgba(249, 226, 175, 0.18);
+  color: #f9e2af;
+}
+
+#pulseaudio {
+  color: #89b4fa;
+}
+
+#pulseaudio.muted {
+  color: #6c7086;
+}
+
+#backlight {
+  color: #f9e2af;
+}
+
+#network {
+  color: #74c7ec;
+}
+
+#network.disconnected {
+  background-color: rgba(243, 139, 168, 0.16);
+  color: #f38ba8;
+}
+
+#cpu {
+  color: #a6e3a1;
+}
+
+#memory {
+  color: #cba6f7;
+}
+
+#temperature {
+  color: #fab387;
+}
+
+#temperature.critical {
+  background-color: rgba(243, 139, 168, 0.22);
+  color: #f38ba8;
+}
+
+#power-profiles-daemon {
+  padding: 0 10px;
+}
+
+#power-profiles-daemon.performance {
+  color: #f38ba8;
+}
+
+#power-profiles-daemon.balanced {
+  color: #89b4fa;
+}
+
+#power-profiles-daemon.power-saver {
+  color: #a6e3a1;
 }
 
 #battery {
-  background-color: #ffffff;
-  color: #000000;
+  color: #a6e3a1;
 }
 
-#battery.charging,
-#battery.plugged {
-  color: #ffffff;
-  background-color: #26a65b;
+#battery.warning:not(.charging) {
+  color: #f9e2af;
 }
 
 @keyframes blink {
   to {
-    background-color: #ffffff;
-    color: #000000;
+    background-color: rgba(243, 139, 168, 0.35);
+    color: #ffffff;
   }
 }
 
-/* Using steps() instead of linear as a timing function to limit cpu usage */
 #battery.critical:not(.charging) {
-  background-color: #f53c3c;
-  color: #ffffff;
-  animation-name: blink;
-  animation-duration: 0.5s;
-  animation-timing-function: steps(12);
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-#power-profiles-daemon {
-  padding-right: 15px;
-}
-
-#power-profiles-daemon.performance {
-  background-color: #f53c3c;
-  color: #ffffff;
-}
-
-#power-profiles-daemon.balanced {
-  background-color: #2980b9;
-  color: #ffffff;
-}
-
-#power-profiles-daemon.power-saver {
-  background-color: #2ecc71;
-  color: #000000;
-}
-
-label:focus {
-  background-color: #000000;
-}
-
-#cpu {
-  background-color: #2ecc71;
-  color: #000000;
-}
-
-#memory {
-  background-color: #9b59b6;
-}
-
-#disk {
-  background-color: #964b00;
-}
-
-#backlight {
-  background-color: #90b1b1;
-}
-
-#network {
-  background-color: #2980b9;
-}
-
-#network.disconnected {
-  background-color: #f53c3c;
-}
-
-#pulseaudio {
-  background-color: #f1c40f;
-  color: #000000;
-}
-
-#pulseaudio.muted {
-  background-color: #90b1b1;
-  color: #2a5c45;
-}
-
-#wireplumber {
-  background-color: #fff0f5;
-  color: #000000;
-}
-
-#wireplumber.muted {
-  background-color: #f53c3c;
-}
-
-#custom-media {
-  background-color: #66cc99;
-  color: #2a5c45;
-  min-width: 100px;
-}
-
-#custom-media.custom-spotify {
-  background-color: #66cc99;
-}
-
-#custom-media.custom-vlc {
-  background-color: #ffa000;
-}
-
-#temperature {
-  background-color: #f0932b;
-}
-
-#temperature.critical {
-  background-color: #eb4d4b;
+  background-color: rgba(243, 139, 168, 0.18);
+  color: #f38ba8;
+  animation: blink 0.6s steps(8) infinite alternate;
 }
 
 #tray {
-  background-color: #2980b9;
+  padding: 0 10px;
 }
 
 #tray > .passive {
@@ -285,111 +255,37 @@ label:focus {
 
 #tray > .needs-attention {
   -gtk-icon-effect: highlight;
-  background-color: #eb4d4b;
-}
-
-#idle_inhibitor {
-  background-color: #2d3436;
-}
-
-#idle_inhibitor.activated {
-  background-color: #ecf0f1;
-  color: #2d3436;
-}
-
-#mpd {
-  background-color: #66cc99;
-  color: #2a5c45;
-}
-
-#mpd.disconnected {
-  background-color: #f53c3c;
-}
-
-#mpd.stopped {
-  background-color: #90b1b1;
-}
-
-#mpd.paused {
-  background-color: #51a37a;
-}
-
-#language {
-  background: #00b093;
-  color: #740864;
-  padding: 0 5px;
-  margin: 0 5px;
-  min-width: 16px;
-}
-
-#keyboard-state {
-  background: #97e1ad;
-  color: #000000;
-  padding: 0 0px;
-  margin: 0 5px;
-  min-width: 16px;
-}
-
-#keyboard-state > label {
-  padding: 0 5px;
-}
-
-#keyboard-state > label.locked {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad.empty {
-  background-color: transparent;
-}
-
-#privacy {
-  padding: 0;
-}
-
-#privacy-item {
-  padding: 0 5px;
-  color: white;
-}
-
-#privacy-item.screenshare {
-  background-color: #cf5700;
-}
-
-#privacy-item.audio-in {
-  background-color: #1ca000;
-}
-
-#privacy-item.audio-out {
-  background-color: #0069d4;
-}
-
-#custom-Arch {
-  font-size: 24px;
-  margin-left: 8px;
-  padding-left: 0px;
-  padding-right: 5px;
-  border-radius: 10px;
-  transition: none;
-  color: #89dceb;
-  background: #161320;
+  background-color: rgba(243, 139, 168, 0.25);
 }
 
 #custom-power {
-  color: #fb4d4b;
-  padding: 0px 6px;
-  margin-right: 6px;
+  color: #f38ba8;
+  font-size: 14px;
+  padding: 0 12px;
 }
 
-#custom-wallpaper {
-  margin: 0px 6px;
+#custom-power:hover {
+  background-color: rgba(243, 139, 168, 0.2);
 }
-#custom-hyprpicker {
-  margin: 0px 6px;
+
+/* Tooltip 弹窗美化（外层容器透明，圆角与背景画在内层 box 上，消除白底边角） */
+tooltip,
+tooltip.background,
+tooltip decoration {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
 }
-#custom-playerctl {
-  margin: 0px 6px;
+
+tooltip > box {
+  background-color: rgba(17, 20, 29, 0.95);
+  border: 1px solid rgba(137, 220, 235, 0.35);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+tooltip label {
+  color: #cdd6f4;
+  background-color: transparent;
 }

@@ -44,6 +44,7 @@ return {
 					{ "<leader>gx", group = "Git Conflict", icon = { icon = " " } },
 					{ "<leader>h", group = "Sidekick(AI)", icon = { icon = " " } },
 					{ "<leader>i", group = "Icon", icon = { icon = "󰥷 " } },
+					{ "<leader>l", group = "i18n", icon = { icon = "󰗊 ", color = "cyan" } },
 					{ "<leader>r", group = "Rest", icon = { icon = " ", color = "blue" } },
 					{ "<leader>s", group = "search/replace", icon = "󰛔 " }, --     
 					{ "<leader>t", group = "ToggleTerm", icon = { icon = " " } },

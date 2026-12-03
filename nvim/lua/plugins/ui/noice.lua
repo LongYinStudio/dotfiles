@@ -1,9 +1,41 @@
 return {
 	"folke/noice.nvim",
-	enabled = false,
+	enabled = function()
+		return not vim.g.vscode
+	end,
 	event = "VeryLazy",
 	opts = {
-		-- add any options here
+		lsp = {
+			-- 使用 Treesitter 渲染 LSP 文档与 nvim-cmp 补全详情
+			override = {
+				["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+				["vim.lsp.util.stylize_markdown"] = true,
+				["cmp.entry.get_documentation"] = true,
+			},
+		},
+		presets = {
+			bottom_search = true, -- 搜索栏保持在底部，不遮挡屏幕
+			command_palette = true, -- 命令行与补全菜单居中对齐
+			long_message_to_split = true, -- 长输出自动切到 split 窗口
+			inc_rename = false,
+			lsp_doc_border = true, -- 为 LSP 悬浮文档添加边框
+		},
+		routes = {
+			-- 写入/删除/撤销等高频提示改走右下角 mini 视图，避免刷屏通知弹窗
+			{
+				filter = {
+					event = "msg_show",
+					any = {
+						{ find = "%d+L, %d+B" },
+						{ find = "; after #%d+" },
+						{ find = "; before #%d+" },
+						{ find = "%d+ fewer lines" },
+						{ find = "%d+ more lines" },
+					},
+				},
+				view = "mini",
+			},
+		},
 	},
 	dependencies = {
 		-- if you lazy-load any plugin below, make sure to add proper `module="..."` entries

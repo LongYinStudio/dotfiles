@@ -1,85 +1,57 @@
 // -*- mode: jsonc -*-
+// ============================================================================
+// Waybar 主配置 (现代暗色毛玻璃 + 胶囊圆角风格，适配 Hyprland)
+// ============================================================================
 {
-  "layer": "top", // Waybar at top layer
-  "position": "top", // Waybar position (top|bottom|left|right)
-  "height": 34, // Waybar height (to be removed for auto height)
-  // "width": 1280, // Waybar width
-  "spacing": 4, // Gaps between modules (4px)
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "spacing": 6,
+
+  // --------------------------------------------------------------------------
+  // 模块布局：左（启动器 + 工作区 + 窗口标题） | 中（时间日期） | 右（工具 + 状态 + 电源）
+  // --------------------------------------------------------------------------
   "modules-left": [
     "custom/Arch",
-    "hyprland/workspaces#pacman",
-    "hyprland/window",
+    "hyprland/workspaces",
     "hyprland/submap",
+    "hyprland/window"
   ],
   "modules-center": [
-    "custom/wallpaper",
-    "custom/hyprpicker",
-    "custom/playerctl",
+    "clock"
   ],
   "modules-right": [
-    // "bluetooth",
-    // "custom/updater",
-    "mpd",
+    "custom/playerctl",
+    "custom/hyprpicker",
     "idle_inhibitor",
     "pulseaudio",
+    "backlight",
     "network",
-    "power-profiles-daemon",
     "cpu",
     "memory",
     "temperature",
-    "backlight",
-    "keyboard-state",
+    "power-profiles-daemon",
     "battery",
-    "battery#bat2",
-    "clock",
     "tray",
-    "custom/power",
+    "custom/power"
   ],
+
+  // --------------------------------------------------------------------------
+  // 左侧模块
+  // --------------------------------------------------------------------------
   "custom/Arch": {
-    "format": " 󰣇 ",
-    // "on-click": "pkill wofi; wofi -show drun",
-    "on-click": "sleep 0.2;pkill rofi || rofi -show drun -replace",
-    "tooltip": false,
+    "format": "󰣇",
+    "on-click": "pkill wofi || wofi --show drun",
+    "on-click-right": "pkill rofi || ~/bin/rofi -show drun",
+    "tooltip": true,
+    "tooltip-format": "左键: Wofi 启动器 | 右键: Rofi 启动器"
   },
-  "custom/updater": {
-    "format": " {}",
-    "exec": "checkupdates | wc -l",
-    "exec-if": "[[ $(checkupdates | wc -l) ]]",
-    "interval": 15,
-    "tooltip": false,
-  },
-  "hyprland/workspaces#cnNum": {
-    "disable-scroll": true,
-    "all-outputs": true,
-    "warp-on-scroll": false,
-    // "format": "{name}: {icon}",
-    "format": "{icon}",
-    "format-icons": {
-      // "1": "",
-      // "2": "",
-      // "3": "",
-      // "4": "",
-      // "5": "",
-      "1": "一",
-      "2": "二",
-      "3": "三",
-      "4": "四",
-      "5": "五",
-      "6": "六",
-      "7": "七",
-      "8": "八",
-      "9": "九",
-      "10": "十",
-      "urgent": "",
-      "focused": "",
-      "default": "",
-    },
-  },
-  "hyprland/workspaces#circle": {
+
+  "hyprland/workspaces": {
     "active-only": false,
     "all-outputs": true,
-    "format": "{icon}",
     "show-special": false,
+    "format": "{name}",
     "on-click": "activate",
     "on-scroll-up": "hyprctl dispatch workspace e+1",
     "on-scroll-down": "hyprctl dispatch workspace e-1",
@@ -89,240 +61,188 @@
       "3": [],
       "4": [],
       "5": [],
-      "6": [],
-    },
-    "format-icons": {
-      "active": "",
-      "default": "",
-    },
+      "6": []
+    }
   },
-  "hyprland/workspaces#pacman": {
-    "active-only": false,
-    "all-outputs": true,
-    "format": "{icon}",
-    "on-click": "activate",
-    "on-scroll-up": "hyprctl dispatch workspace e+1",
-    "on-scroll-down": "hyprctl dispatch workspace e-1",
-    "show-special": false,
-    "persistent-workspaces": {
-      "1": [],
-      "2": [],
-      "3": [],
-      "4": [],
-      "5": [],
-      "6": [],
-    },
-    "format-icons": {
-      "active": "󰮯 ",
-      "default": "󰊠 ",
-      "persistent": "󰊠 ",
-    },
-  },
-  "hyprland/window": {
-    "format": " :<b>{}</b>",
-    "max-length": 40,
-    "separate-outputs": true,
-  },
+
   "hyprland/submap": {
-    "format": "<span font='10' rise='1500'>󰘲 </span>{}",
-    "max-length": 30,
-    "tooltip": false,
+    "format": "󰘲 {}",
+    "max-length": 24,
+    "tooltip": false
   },
-  "keyboard-state": {
-    "numlock": true,
-    "capslock": true,
-    "format": "{name} {icon}",
-    "format-icons": {
-      "locked": "",
-      "unlocked": "",
-    },
+
+  "hyprland/window": {
+    "format": "{}",
+    "max-length": 36,
+    "separate-outputs": true,
+    "rewrite": {
+      "(.*) — Mozilla Firefox": "󰈹 $1",
+      "(.*) - Visual Studio Code": "󰨞 $1",
+      "(.*) - kitty": "󰄛 $1"
+    }
   },
-  "hyprland/mode": {
-    "format": "<span style=\"italic\">{}</span>",
-  },
-  "mpd": {
-    "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ {volume}% ",
-    "format-disconnected": "Disconnected ",
-    "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped ",
-    "unknown-tag": "N/A",
-    "interval": 5,
-    "consume-icons": {
-      "on": " ",
-    },
-    "random-icons": {
-      "off": "<span color=\"#f53c3c\"></span> ",
-      "on": " ",
-    },
-    "repeat-icons": {
-      "on": " ",
-    },
-    "single-icons": {
-      "on": "1 ",
-    },
-    "state-icons": {
-      "paused": "",
-      "playing": "",
-    },
-    "tooltip-format": "MPD (connected)",
-    "tooltip-format-disconnected": "MPD (disconnected)",
-  },
-  "idle_inhibitor": {
-    "format": "{icon}",
-    "format-icons": {
-      "activated": " ",
-      "deactivated": " ",
-    },
-  },
-  "tray": {
-    "icon-size": 21, // 调整图标大小
-    "spacing": 10, // 图标间距
-    "show-passive-items": true, // 显示被动图标
-    "exclude": ["Firefox", "Steam"], // 排除不兼容的应用
-  },
+
+  // --------------------------------------------------------------------------
+  // 中央模块：时钟与日历
+  // --------------------------------------------------------------------------
   "clock": {
-    // "timezone": "Asia/Shanghai",
-    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-    "format-alt": "{:%Y-%m-%d}",
+    "format": "󰥔 {:%H:%M  %m/%d %a}",
+    "format-alt": "󰃭 {:%Y-%m-%d %H:%M:%S}",
+    "interval": 1,
+    "tooltip-format": "<big>{:%Y 年 %m 月}</big>\n<tt><small>{calendar}</small></tt>",
     "calendar": {
       "mode": "year",
       "mode-mon-col": 3,
       "weeks-pos": "right",
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#ffead3'><b>{}</b></span>",
-        "days": "<span color='#ecc6d9'><b>{}</b></span>",
-        "weeks": "<span color='#99ffdd'><b>W{}</b></span>",
-        "weekdays": "<span color='#ffcc66'><b>{}</b></span>",
-        "today": "<span color='#ff6699'><b><u>{}</u></b></span>",
-      },
+        "months": "<span color='#89dceb'><b>{}</b></span>",
+        "days": "<span color='#cdd6f4'><b>{}</b></span>",
+        "weeks": "<span color='#a6e3a1'><b>W{}</b></span>",
+        "weekdays": "<span color='#f9e2af'><b>{}</b></span>",
+        "today": "<span color='#11141d' background='#89dceb'><b> {} </b></span>"
+      }
     },
     "actions": {
       "on-click-right": "mode",
-      "on-click-forward": "tz_up",
-      "on-click-backward": "tz_down",
       "on-scroll-up": "shift_up",
-      "on-scroll-down": "shift_down",
+      "on-scroll-down": "shift_down"
+    }
+  },
+
+  // --------------------------------------------------------------------------
+  // 右侧快捷工具与系统状态
+  // --------------------------------------------------------------------------
+  "custom/playerctl": {
+    "format": "󰐎",
+    "on-click": "playerctl --all-players play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous",
+    "tooltip": true,
+    "tooltip-format": "左键: 播放/暂停 | 滚轮: 上一首/下一首"
+  },
+
+  "custom/hyprpicker": {
+    "format": "",
+    "on-click": "hyprpicker -a -f hex",
+    "on-click-right": "hyprpicker -a -f rgb",
+    "tooltip": true,
+    "tooltip-format": "左键: 取色 (HEX) | 右键: 取色 (RGB)"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰅶",
+      "deactivated": "󰾪"
     },
+    "tooltip-format-activated": "防休眠已开启",
+    "tooltip-format-deactivated": "防休眠已关闭"
   },
-  "cpu": {
-    "format": "{usage}% ",
-    "tooltip": false,
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-bluetooth": "󰂰 {volume}%",
+    "format-bluetooth-muted": "󰂲 静音",
+    "format-muted": "󰖁 静音",
+    "format-icons": {
+      "headphone": "󰋋",
+      "hands-free": "󰋎",
+      "headset": "󰋎",
+      "phone": "󰏲",
+      "portable": "󰏲",
+      "car": "󰄋",
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "on-click": "pavucontrol",
+    "on-click-right": "swayosd-client --output-volume mute-toggle",
+    "tooltip-format": "{desc} ({volume}%)"
   },
-  "memory": {
-    "format": "{}% ",
-  },
-  "temperature": {
-    // "thermal-zone": 2,
-    // "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
-    "critical-threshold": 80,
-    // "format-critical": "{temperatureC}°C {icon}",
-    "format": "{temperatureC}°C {icon}",
-    "format-icons": [" ", "", " "],
-  },
+
   "backlight": {
-    // "device": "acpi_video1",
-    "format": "{percent}% {icon}",
-    // "format-icons": ["", "", "", "", "", "", "", "", ""]
-    "format-icons": ["󰃞 ", "󰃝 ", "󰃟 ", "󰃠 "],
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃝", "󰃟", "󰃠"],
+    "on-scroll-up": "swayosd-client --brightness +5",
+    "on-scroll-down": "swayosd-client --brightness -5",
+    "tooltip-format": "屏幕亮度: {percent}%"
   },
+
+  "network": {
+    "format-wifi": "󰖩 {essid}",
+    "format-ethernet": "󰈀 {ipaddr}",
+    "format-linked": "󰈀 无 IP",
+    "format-disconnected": "󰖪 离线",
+    "format-alt": "{ifname}: {ipaddr}/{cidr} ({signalStrength}%)",
+    "tooltip-format": "{ifname} · {ipaddr}/{cidr}\n网关: {gwaddr} | 信号: {signalStrength}%"
+  },
+
+  "cpu": {
+    "format": "󰻠 {usage}%",
+    "interval": 2,
+    "tooltip": true
+  },
+
+  "memory": {
+    "format": "󰍛 {percentage}%",
+    "interval": 3,
+    "tooltip-format": "已用: {used:0.1f}G / {total:0.1f}G"
+  },
+
+  "temperature": {
+    "critical-threshold": 80,
+    "format": "{icon} {temperatureC}°C",
+    "format-icons": ["", "", ""],
+    "tooltip": false
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "电源模式: {profile}\n驱动: {driver}",
+    "tooltip": true,
+    "format-icons": {
+      "default": "󰗑",
+      "performance": "󱐋",
+      "balanced": "󰗑",
+      "power-saver": "󰌪"
+    }
+  },
+
   "battery": {
     "states": {
       "good": 95,
       "warning": 30,
-      "critical": 20,
+      "critical": 15
     },
-    "format": "{capacity}% {icon}",
-    "format-full": "{capacity}% {icon}",
-    "format-charging": "{capacity}% ",
-    "format-plugged": "{capacity}% ",
-    "format-alt": "{time} {icon}",
-    // "format-good": "", // An empty format will hide the module
-    // "format-full": "",
-    // "format-icons": ["", "", "", "", ""]
+    "format": "{icon} {capacity}%",
+    "format-full": "󰁹 {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-alt": "{icon} {time}",
     "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
     "tooltip": true,
-    "tooltip-format": "{timeTo} {power}w",
+    "tooltip-format": "{timeTo} · 功耗 {power}W"
   },
-  "battery#bat2": {
-    "bat": "BAT2",
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8,
+    "show-passive-items": true
   },
-  "power-profiles-daemon": {
-    "format": "{icon}",
-    "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
-    "tooltip": true,
-    "format-icons": {
-      "default": "",
-      "performance": "",
-      "balanced": "",
-      "power-saver": "",
-    },
-  },
-  "network": {
-    // "interface": "wlp2*", // (Optional) To force the use of this interface
-    "format-wifi": "{essid}({signalStrength}%)  ",
-    "format-ethernet": "{ipaddr}/{cidr}  ",
-    "tooltip-format": "{ifname} via {gwaddr}  ",
-    "format-linked": "{ifname} (No IP)  ",
-    "format-disconnected": "Disconnected ⚠",
-    "format-alt": "{ifname}: {ipaddr}/{cidr}",
-  },
-  "pulseaudio": {
-    // "scroll-step": 1, // %, can be a float
-    "format": "{volume}% {icon} {format_source}",
-    "format-bluetooth": "{volume}% {icon} {format_source}",
-    "format-bluetooth-muted": " {icon} {format_source}",
-    "format-muted": " {format_source}",
-    "format-source": "{volume}% ",
-    "format-source-muted": " ",
-    "format-icons": {
-      "headphone": "",
-      "hands-free": "",
-      "headset": "",
-      "phone": "",
-      "portable": "",
-      "car": "",
-      "default": ["", " ", " "],
-    },
-    "on-click": "pavucontrol",
-  },
-  "bluetooth": {
-    "format": " {status}",
-    "format-connected": " {device_alias}",
-    "format-connected-battery": " {device_alias} {device_battery_percentage}%",
-    // "format-device-preference": [ "device1", "device2" ], // preference list deciding the displayed device
-    "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
-    "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
-  },
+
   "custom/power": {
-    "format": "⏻ ",
-    "tooltip": false,
+    "format": "⏻",
+    "tooltip": true,
+    "tooltip-format": "左键: 电源菜单 | 右键: 快捷列表",
     "on-click": "wlogout",
-    // "on-click-right": "$HOME/.config/rofi/powermenu/powermenu",
     "menu": "on-click-right",
-    "menu-file": "$HOME/.config/waybar/power_menu.xml", // Menu file in resources folder
+    "menu-file": "$HOME/.config/waybar/power_menu.xml",
     "menu-actions": {
       "shutdown": "systemctl poweroff",
       "reboot": "systemctl reboot",
-      "suspend": "systemctl suspend", // 保存到swap，低功耗状态，未完全关，唤醒快
-      "hibernate": "systemctl hibernate", // 保存到硬盘，完全关闭硬件，唤醒慢
+      "suspend": "systemctl suspend",
+      "hibernate": "systemctl hibernate",
       "lock": "hyprlock",
-      "logout": "hyprctl dispatch exit 0",
-    },
-  },
-  "custom/hyprpicker": {
-    "format": " ",
-    "tooltip": false,
-    "on-click": "hyprpicker -a -f hex", // -a/–autocopy need wl-clipboard
-    "on-click-right": "hyprpicker -a -f rgb",
-  },
-  "custom/wallpaper": {
-    "format": " ",
-    "on-click": "~/.config/hypr/rewall.sh",
-  },
-  "custom/playerctl": {
-    "format": "󰐎 ",
-    "on-click": "playerctl --all-players play-pause",
-  },
+      "logout": "hyprctl dispatch exit 0"
+    }
+  }
 }

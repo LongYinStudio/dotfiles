@@ -1,8 +1,26 @@
-allow_images=true
-no_actions=true
-hide_scroll=true
-width=38%
-height=38%
+# ============================================================================
+# Wofi 启动器配置 (极简 Spotlight 风格)
+# ============================================================================
+
 show=drun
 prompt=Search...
 term=kitty
+
+# 尺寸与位置
+width=560
+height=380
+location=center
+
+# 搜索体验：精确子串包含 + 忽略大小写
+matching=contains
+insensitive=true
+
+# 图标与外观行为
+allow_images=true
+allow_markup=true
+image_size=24
+no_actions=true
+hide_scroll=true
+gtk_dark=true
+# 以普通 Wayland 窗口运行而非 layer-shell，修复 fcitx5 中文候选框跑到屏幕右上角的问题
+normal_window=true

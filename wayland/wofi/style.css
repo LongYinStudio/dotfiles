@@ -1,57 +1,94 @@
+/* ============================================================================
+ * Wofi 样式表 (极简暗色 Spotlight 风格，修复 Breeze 主题下搜索图标暗色问题)
+ * ============================================================================ */
+
+* {
+  font-family:
+    "JetBrainsMono Nerd Font",
+    "Noto Sans CJK SC",
+    sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+
 window {
-  margin: 0px;
-  border: 1px solid #bd93f9;
-  border-radius: 6px;
-  background-color: #282a36;
-}
-
-#input {
-  margin: 5px;
-  border: none;
-  color: #f8f8f2;
-  background-color: #44475a;
-  border-radius: 6px;
-}
-
-#input:focus {
-  box-shadow: rgba(180, 147, 249, 0.4) 0px 0px 0px 2px, rgba(180, 147, 249, 0.65) 0px 4px 6px -1px, rgba(180, 147, 249, 0.08) 0px 1px 0px inset;
-}
-
-#inner-box {
-  margin: 5px;
-  border: none;
-  background-color: #282a36;
+  margin: 0;
+  background-color: rgba(20, 23, 33, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
 }
 
 #outer-box {
-  margin: 5px;
+  margin: 0;
+  padding: 14px;
   border: none;
-  background-color: #282a36;
+  background-color: transparent;
+}
+
+/* 搜索框 */
+#input {
+  margin: 0 0 12px 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #e6edf7;
+  caret-color: #89dceb;
+  font-size: 15px;
+}
+
+#input:focus {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(137, 220, 235, 0.55);
+}
+
+/* 显式指定搜索放大镜图标颜色，避免被 GTK Breeze 亮色主题染成深灰 */
+#input image,
+#input > image {
+  color: #89dceb;
+  -gtk-icon-palette: default #89dceb, error #f38ba8, warning #f9e2af, success #a6e3a1;
+  margin-right: 8px;
 }
 
 #scroll {
-  margin: 0px;
+  margin: 0;
   border: none;
+  background-color: transparent;
 }
 
-#text {
-  margin: 5px;
+#inner-box {
+  margin: 0;
   border: none;
-  color: #f8f8f2;
-} 
-
-#entry.activatable #text {
-  color: #282a36;
+  background-color: transparent;
 }
 
-#entry > * {
-  color: #f8f8f2;
+/* 列表条目 */
+#entry {
+  padding: 8px 12px;
+  margin: 2px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background-color: transparent;
 }
 
 #entry:selected {
-  background-color: #44475a;
+  background-color: rgba(137, 220, 235, 0.14);
+  border: 1px solid rgba(137, 220, 235, 0.28);
+}
+
+#img {
+  margin-right: 12px;
+  background-color: transparent;
+}
+
+#text {
+  margin: 0;
+  border: none;
+  color: #bac2de;
+  background-color: transparent;
 }
 
 #entry:selected #text {
-  font-weight: bold;
+  color: #ffffff;
+  font-weight: 600;
 }

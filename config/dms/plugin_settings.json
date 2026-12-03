@@ -1,0 +1,14 @@
+{
+  "usbManager": {
+    "enabled": false
+  },
+  "cast": {
+    "enabled": false
+  },
+  "quickCapture": {
+    "enabled": false,
+    "skipConfirm": false,
+    "rightClickAction": "full",
+    "ocrLanguage": "eng+chi_sim"
+  }
+}
