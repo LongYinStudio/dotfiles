@@ -58,8 +58,8 @@ $aurPkg hyprland waybar wofi wlogout hyprlock hyprpicker xdg-desktop-portal-hypr
   wl-clipboard qt5-wayland qt6-wayland playerctl jq flameshot-git paper-icon-theme-git hyprprop-git wlr-randr dux-shell # xrandr-wlr-randr,xprop-wdisplays gnome-calendar pipes.sh satty
 
 # dev 最好用toolbox，这样arch滚的时候不用更新jet的IDE(包括Android Studio)，太大费流量。wechat-devtools可以使用appimage。waydroid-image 用aur或archlinuxcn
-$aurPkg visual-studio-code-bin dbx-bin navicat-premium-lite-zh-cn jetbrains-toolbox android-tools typora maven \
-  xmind reqable-bin zeal-git devcrate # rofi-zeal-git apifox-appimage tabby-bin wechat-devtools-bin archbuilder-git github-desktop-bin httpie pods nmap waydroid waydroid-image
+$aurPkg visual-studio-code-bin dbx-bin jetbrains-toolbox android-tools typora maven xmind reqable-bin zeal-git devcrate
+# navicat-premium-lite-zh-cn rofi-zeal-git apifox-appimage tabby-bin wechat-devtools-bin archbuilder-git github-desktop-bin httpie pods nmap waydroid waydroid-image
 # $pacMan mariadb # MariaDB由MySQL的一些原始开发者创建，目的是确保MySQL在被Oracle收购后仍然保持开源。
 # sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
 # sudo systemctl enable mariadb.service

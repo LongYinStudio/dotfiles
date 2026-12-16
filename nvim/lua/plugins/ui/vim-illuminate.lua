@@ -1,7 +1,7 @@
 -- 高亮相同字符
 return {
 	"RRethy/vim-illuminate",
-	event = "BufEnter",
+	event = { "BufReadPost", "BufNewFile" },
 	config = function()
 		require("illuminate").configure({
 			min_count_to_highlight = 2,

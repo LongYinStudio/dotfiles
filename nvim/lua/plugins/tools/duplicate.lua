@@ -1,6 +1,6 @@
 return {
 	"hinell/duplicate.nvim",
-	event = "VeryLazy",
+	cmd = { "LineDuplicate", "VisualDuplicate" },
 	keys = {
 		{ "<S-A-Up>", "<Cmd>LineDuplicate -1<CR>", mode = { "n" }, desc = "Duplicate line up" },
 		{ "<S-A-Down>", "<Cmd>LineDuplicate +1<CR>", mode = { "n" }, desc = "Duplicate line down" },

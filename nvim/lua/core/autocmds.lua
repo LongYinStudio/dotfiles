@@ -8,18 +8,6 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 	end,
 })
 
--- Enable spell checking for certain file types
-vim.api.nvim_create_autocmd(
-	{ "BufRead", "BufNewFile" },
-	-- { pattern = { "*.txt", "*.md", "*.tex" }, command = [[setlocal spell<cr> setlocal spelllang=en,de<cr>]] }
-	{
-		pattern = { "*.txt", "*.md", "*.tex" },
-		callback = function()
-			vim.opt.spell = true
-		end,
-	}
-)
-
 -- 用o换行不要延续注释
 vim.api.nvim_create_autocmd("BufEnter", {
 	callback = function()
@@ -51,7 +39,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
+	pattern = { "text", "plaintex", "tex", "typst", "gitcommit", "markdown" },
 	callback = function()
 		vim.opt_local.wrap = true
 		vim.opt_local.spell = true

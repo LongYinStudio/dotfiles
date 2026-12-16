@@ -1,0 +1,33 @@
+# Lazygit 配置 (适配 Lazygit v0.66+、Nerd Font v3、Catppuccin Mocha)
+gui:
+  language: auto
+  # nerdFontsVersion: "3"
+  border: rounded
+  mouseEvents: true
+  scrollHeight: 2
+  scrollPastBottom: true
+  showFileTree: true
+  showBottomLine: true
+  showCommandLog: true
+  commandLogSize: 8
+  splitDiff: auto
+  commitLength:
+    show: true
+
+git:
+  autoFetch: true
+  autoRefresh: true
+  log:
+    order: topo-order
+    showGraph: always
+    showWholeGraph: false
+
+os:
+  editPreset: nvim
+
+update:
+  # Arch 由 pacman 管理更新，关闭内置更新提示
+  method: never
+
+confirmOnQuit: false
+quitOnTopLevelReturn: false

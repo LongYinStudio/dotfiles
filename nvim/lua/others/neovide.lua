@@ -1,7 +1,7 @@
 -- Neovide配置https://neovide.dev/configuration.html
 if vim.g.neovide then
 	-- 字体
-	vim.opt.guifont = "JetbrainsMono Nerd Font Mono:h14"
+	vim.opt.guifont = "JetBrainsMono Nerd Font Mono:h14"
 	-- 行距
 	vim.opt.linespace = 1
 	-- 比例
@@ -14,15 +14,9 @@ if vim.g.neovide then
 	vim.g.neovide_padding_bottom = 0
 	vim.g.neovide_padding_right = 0
 	vim.g.neovide_padding_left = 0
-	-- 背景
-	-- Helper function for transparency formatting
-	local alpha = function()
-		return string.format("%x", math.floor(255 * vim.g.transparency or 0.8))
-	end
-	-- g:neovide_transparency should be 0 if you want to unify transparency of content and title bar.
-	vim.g.neovide_transparency = 0.0
-	vim.g.transparency = 0.8
-	vim.g.neovide_background_color = "#0f1117" .. alpha()
+	-- 透明度（Neovide 0.14+ 使用 neovide_opacity 替代已废弃的 neovide_transparency）
+	vim.g.neovide_opacity = 0.8
+	vim.g.neovide_normal_opacity = 0.8
 	-- 模糊
 	vim.g.neovide_window_blurred = true
 	vim.g.neovide_floating_blur_amount_x = 2.0
@@ -34,8 +28,6 @@ if vim.g.neovide then
 	vim.g.neovide_light_radius = 5
 	-- 角半径
 	vim.g.neovide_floating_corner_radius = 0.0
-	-- 透明度
-	vim.g.neovide_transparency = 0.8
 	-- 边框
 	vim.g.neovide_show_border = true
 
@@ -88,7 +80,7 @@ if vim.g.neovide then
 	vim.g.neovide_cursor_animate_in_insert_mode = true
 
 	-- 光标切换到命令行动画
-	vim.g.neovide_cursor_animate_in_insert_mode = true
+	vim.g.neovide_cursor_animate_command_line = true
 
 	-- 光标无聚焦宽度
 	vim.g.neovide_cursor_unfocused_outline_width = 0.125

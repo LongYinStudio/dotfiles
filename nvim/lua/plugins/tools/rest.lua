@@ -2,7 +2,7 @@ return {
 	"rest-nvim/rest.nvim", -- 类似的 https://github.com/mistweaverco/kulala.nvim
 	-- enabled = false,
 	ft = "http", -- 写多个请求时中间需要用 ### 注释隔开
-	event = { "VeryLazy" },
+	cmd = { "Rest" },
 	keys = {
 		-- 另外的
 		-- :Rest run {name}          Run request with name {name}

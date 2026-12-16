@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# 万能预览脚本：供 fzf / fzf-tab / less 使用（支持 Kitty / Ghostty 终端真图预览）
+set -u
+
+target="${1:-}"
+[[ -n "$target" && -e "$target" ]] || exit 1
+
+has_cmd() {
+  local cmd
+  for cmd in "$@"; do
+    command -v "$cmd" >/dev/null 2>&1 || return 1
+  done
+}
+
+# 1. 目录预览
+if [[ -d "$target" ]]; then
+  if has_cmd eza; then
+    eza -hl --git --color=always --icons=always -- "$target"
+  else
+    ls -lh --color=always -- "$target"
+  fi
+  exit 0
+fi
+
+mime=$(file -Lbs --mime-type "$target")
+category=${mime%%/*}
+kind=${mime##*/}
+ext=${target##*.}
+ext=${ext,,}
+
+# 2. 图片预览（在 fzf 预览窗格内优先用 Kitty 图形协议，支持 Kitty 与 Ghostty）
+if [[ "$category" == "image" ]]; then
+  if [[ -n "${FZF_PREVIEW_COLUMNS:-}" && -n "${FZF_PREVIEW_LINES:-}" ]]; then
+    dim="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}"
+    if [[ -z "${KITTY_WINDOW_ID:-}" ]] && tty_rows=$(stty size </dev/tty 2>/dev/null | awk '{print $1}'); then
+      if [[ -n "$tty_rows" ]] && (( ${FZF_PREVIEW_TOP:-0} + FZF_PREVIEW_LINES == tty_rows )); then
+        # 避免 Sixel/终端底部滚动错位 (fzf#2544)
+        dim="${FZF_PREVIEW_COLUMNS}x$((FZF_PREVIEW_LINES - 1))"
+      fi
+    fi
+
+    if { [[ -n "${KITTY_WINDOW_ID:-}" ]] || [[ -n "${GHOSTTY_RESOURCES_DIR:-}" ]]; } && has_cmd kitten; then
+      kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no --place="${dim}@0x0" "$target" \
+        | sed '$d' | sed $'$s/$/\e[m/'
+      exit 0
+    elif has_cmd chafa; then
+      chafa -f sixel -s "$dim" "$target"
+      exit 0
+    fi
+  fi
+
+  if has_cmd exiftool bat; then
+    exiftool "$target" | bat --color=always -plyaml
+  elif has_cmd exiftool; then
+    exiftool "$target"
+  else
+    file -Lb "$target"
+  fi
+  exit 0
+fi
+
+# 3. PDF 预览
+if [[ "$kind" == "pdf" ]]; then
+  if has_cmd pdftotext; then
+    pdftotext -q "$target" - | sed 's/\f/\n────────────────────────────────────────\n/g'
+    exit 0
+  fi
+fi
+
+# 4. JSON / Jupyter Notebook
+if [[ "$kind" == "json" ]]; then
+  if [[ "$ext" == "ipynb" ]] && has_cmd jupyter bat; then
+    jupyter nbconvert --to python --stdout "$target" | bat --color=always -plpython
+    exit 0
+  elif has_cmd jq; then
+    jq -Cr . "$target" | head -n 300
+    exit 0
+  fi
+fi
+
+# 5. 常见压缩包列表预览
+case "$kind" in
+  zip | x-tar | gzip | x-gzip | x-xz | x-bzip2 | zstd | x-zstd | x-7z-compressed | vnd.rar | x-rar)
+    if has_cmd bsdtar; then
+      bsdtar -tf "$target" | head -n 200
+      exit 0
+    elif has_cmd 7z; then
+      7z l -ba "$target" | head -n 200
+      exit 0
+    fi
+    ;;
+esac
+
+# 6. 邮件 / JS / 常见文本与源码
+if [[ "$kind" == "rfc822" ]] && has_cmd bat; then
+  bat --color=always --style=numbers --line-range=:300 -lEmail "$target"
+  exit 0
+fi
+
+if [[ "$category" == "text" || "$kind" == "javascript" || "$kind" == "xml" || "$kind" == "x-shellscript" || "$kind" == "x-empty" ]]; then
+  if has_cmd bat; then
+    bat --color=always --style=numbers --line-range=:300 "$target"
+  else
+    head -n 300 "$target"
+  fi
+  exit 0
+fi
+
+# 7. 其他二进制文件兜底信息
+file -Lb "$target"

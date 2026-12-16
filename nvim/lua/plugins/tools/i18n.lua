@@ -3,10 +3,9 @@ return {
 	enabled = function()
 		return not vim.g.vscode
 	end,
-	event = "VeryLazy",
+	event = { "BufReadPost", "BufNewFile" },
 	dependencies = {
 		"nvim-treesitter/nvim-treesitter",
-		"nvim-telescope/telescope.nvim",
 	},
 	opts = {
 		-- 检测到国际化项目时自动启用（也可手动执行 :I18nEnable / :I18nDisable）

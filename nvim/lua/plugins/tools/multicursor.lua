@@ -3,6 +3,7 @@ return {
 	{
 		"mg979/vim-visual-multi",
 		branch = "master",
+    enabled = vim.fn.has("nvim-0.13") == 0, -- nvim 0.13以上使用自带的
 		init = function()
 			vim.g.VM_silent_exit = 1
 			vim.g.VM_show_warnings = 0

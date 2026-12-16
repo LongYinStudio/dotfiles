@@ -1,6 +1,6 @@
 return {
 	"Wansmer/treesj",
-	enable = false,
+	enabled = false,
 	-- keys = {
 	-- 	{
 	-- 		"<leader>cJ", -- gJ

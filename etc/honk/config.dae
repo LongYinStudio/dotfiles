@@ -170,6 +170,7 @@ routing {
     domain(keyword: m-team) -> direct
     domain(suffix: pqjc.site) -> direct
     domain(full: font-subset.disidu.com) -> direct
+    domain(suffix: unlimited-sports.cn) -> direct
 
     # ============================================================
     # 域名代理
@@ -197,11 +198,16 @@ routing {
     domain(geosite: google) -> US
 
     domain(suffix: vercel.app) -> US
+    domain(suffix: download.eclipse.org) -> US
+    domain(suffix: v2ex.com) -> US
+    domain(suffix: api.zealdocs.org) -> US
+    domain(suffix: opendesktop.org) -> US
 
     # ============================================================
     # 通用端口代理
     # ============================================================
-    dport(22, 80, 443, 8080, 6443, 9090) -> direct
+    # dport(22, 80, 443, 8080, 6443, 9090) -> direct
+    dport(22, 8080, 9090) -> direct
 
     # ============================================================
     # fallback

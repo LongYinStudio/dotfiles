@@ -1,17 +1,29 @@
 return {
 	"Wansmer/symbol-usage.nvim",
-	event = "BufReadPre", -- need run before LspAttach if you use nvim 0.9. On 0.10 use 'LspAttach'
+	event = "LspAttach",
 	config = function()
 		local function h(name)
-			return vim.api.nvim_get_hl(0, { name = name })
+			return vim.api.nvim_get_hl(0, { name = name, link = false })
 		end
 
-		-- hl-groups can have any name
-		vim.api.nvim_set_hl(0, "SymbolUsageRounding", { fg = h("CursorLine").bg, italic = true })
-		vim.api.nvim_set_hl(0, "SymbolUsageContent", { bg = h("CursorLine").bg, fg = h("Comment").fg, italic = true })
-		vim.api.nvim_set_hl(0, "SymbolUsageRef", { fg = h("Function").fg, bg = h("CursorLine").bg, italic = true })
-		vim.api.nvim_set_hl(0, "SymbolUsageDef", { fg = h("Type").fg, bg = h("CursorLine").bg, italic = true })
-		vim.api.nvim_set_hl(0, "SymbolUsageImpl", { fg = h("@keyword").fg, bg = h("CursorLine").bg, italic = true })
+		local function set_hl()
+			-- hl-groups can have any name
+			vim.api.nvim_set_hl(0, "SymbolUsageRounding", { fg = h("CursorLine").bg, italic = true })
+			vim.api.nvim_set_hl(
+				0,
+				"SymbolUsageContent",
+				{ bg = h("CursorLine").bg, fg = h("Comment").fg, italic = true }
+			)
+			vim.api.nvim_set_hl(0, "SymbolUsageRef", { fg = h("Function").fg, bg = h("CursorLine").bg, italic = true })
+			vim.api.nvim_set_hl(0, "SymbolUsageDef", { fg = h("Type").fg, bg = h("CursorLine").bg, italic = true })
+			vim.api.nvim_set_hl(0, "SymbolUsageImpl", { fg = h("@keyword").fg, bg = h("CursorLine").bg, italic = true })
+		end
+
+		set_hl()
+		vim.api.nvim_create_autocmd("ColorScheme", {
+			group = vim.api.nvim_create_augroup("SymbolUsageHighlights", { clear = true }),
+			callback = set_hl,
+		})
 
 		local function text_format(symbol)
 			local res = {}

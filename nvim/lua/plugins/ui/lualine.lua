@@ -10,25 +10,17 @@ local icons = {
 	Branch = "",
 	File = "",
 	diagnostics = {
-		Error = "",
-		Warning = "",
-		Hint = "󰌵",
-		Info = "",
+		error = " ",
+		warn = " ",
+		hint = "󰌵 ",
+		info = " ",
 	},
 }
-
-local get_lsp_str = function()
-	local lsps = {}
-	for _, lsp in ipairs(vim.lsp.get_clients()) do -- vim.lsp.get_clients({ bufnr = 0 }) 只会显示当前buffer激活的lsp
-		table.insert(lsps, lsp.name)
-	end
-	return icons.LSP .. "[" .. table.concat(lsps, ", ") .. "]"
-end
 
 return {
 	{
 		"nvim-lualine/lualine.nvim", -- 状态栏
-		dependencies = { "nvim-tree/nvim-web-devicons", opt = true }, -- 状态栏图标
+		dependencies = { "nvim-tree/nvim-web-devicons" }, -- 状态栏图标
 		config = function()
 			require("lualine").setup({
 				options = {
@@ -54,8 +46,7 @@ return {
 						{
 							"diagnostics",
 							sources = {
-								-- "nvim_diagnostic",
-								"nvim_lsp",
+								"nvim_diagnostic",
 							},
 							sections = {
 								"info",
@@ -63,11 +54,11 @@ return {
 								"warn",
 								"hint",
 							},
-							diagnostic_color = {
-								error = { fg = "DiagnosticError" },
-								warn = { fg = "DiagnosticWarn" },
-								info = { fg = "DiagnosticInfo" },
-								hint = { fg = "DiagnosticHint" },
+							diagnostics_color = {
+								error = "DiagnosticError",
+								warn = "DiagnosticWarn",
+								info = "DiagnosticInfo",
+								hint = "DiagnosticHint",
 							},
 							colored = true,
 							update_in_insert = true,
@@ -90,8 +81,6 @@ return {
 						},
 					},
 					lualine_x = {
-						{ get_lsp_str },
-						--  lualine 自带的只能显示buf attached的
 						{
 							"lsp_status",
 							icon = "", -- f013

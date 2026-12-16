@@ -65,7 +65,7 @@ return {
 			desc = "Rename File",
 		},
 		{
-			"<leader>n",
+			"<leader>.",
 			function()
 				Snacks.scratch({ icon = " ", name = "Todo", ft = "markdown", file = "~/Code/TODO.md" })
 			end,

@@ -1,39 +1,52 @@
-local keymap = vim.keymap.set
-local api = vim.api
+local function dial(increment, g)
+	local mode = vim.fn.mode(true)
+	local is_visual = mode == "v" or mode == "V" or mode == "\22"
+	local func = (increment and "inc" or "dec") .. (g and "_g" or "_") .. (is_visual and "visual" or "normal")
+	local group = vim.bo.ft == "lua" and "lua" or "default"
+	return require("dial.map")[func](group)
+end
 
 ---@type LazySpec
 return {
 	"monaqa/dial.nvim",
 	keys = {
-		{ "<C-a>", mode = { "n", "x" } },
-		{ "<C-x>", mode = { "n", "x" } },
-	},
-	init = function()
-		local dial_map = require("dial.map")
-		local function mp(group)
-			keymap("n", "<C-a>", dial_map.inc_normal(group), { noremap = true })
-			keymap("n", "<C-x>", dial_map.dec_normal(group), { noremap = true })
-			keymap("n", "g<C-a>", dial_map.inc_gnormal(group), { noremap = true })
-			keymap("n", "g<C-x>", dial_map.dec_gnormal(group), { noremap = true })
-
-			keymap("x", "<C-a>", dial_map.inc_visual(group), { noremap = true })
-			keymap("x", "<C-x>", dial_map.dec_visual(group), { noremap = true })
-			keymap("x", "g<C-a>", dial_map.inc_gvisual(group), { noremap = true })
-			keymap("x", "g<C-x>", dial_map.dec_gvisual(group), { noremap = true })
-		end
-
-		api.nvim_create_autocmd({ "BufEnter" }, {
-			group = api.nvim_create_augroup("DialKeymap", { clear = true }),
-			pattern = { "*" },
-			callback = function()
-				if vim.bo.ft == "lua" then
-					mp("lua")
-				else
-					mp("default")
-				end
+		{
+			"<C-a>",
+			function()
+				return dial(true)
 			end,
-		})
-	end,
+			expr = true,
+			desc = "Increment",
+			mode = { "n", "x" },
+		},
+		{
+			"<C-x>",
+			function()
+				return dial(false)
+			end,
+			expr = true,
+			desc = "Decrement",
+			mode = { "n", "x" },
+		},
+		{
+			"g<C-a>",
+			function()
+				return dial(true, true)
+			end,
+			expr = true,
+			desc = "Increment (g)",
+			mode = { "n", "x" },
+		},
+		{
+			"g<C-x>",
+			function()
+				return dial(false, true)
+			end,
+			expr = true,
+			desc = "Decrement (g)",
+			mode = { "n", "x" },
+		},
+	},
 	config = function()
 		local augend = require("dial.augend")
 		local config = require("dial.config")

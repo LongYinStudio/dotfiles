@@ -38,6 +38,7 @@ return {
 					{ "<leader>a", group = "Neogen", icon = { icon = " " } },
 					{ "<leader>b", group = "Buffer", icon = { icon = "󰓩 " } }, -- 
 					{ "<leader>c", group = "Code", icon = { icon = "󱃖 " } },
+					{ "<leader>C", group = "Color", icon = { icon = " " } },
 					{ "<leader>d", group = "Debug", icon = { icon = " " } },
 					{ "<leader>f", group = "Find", icon = { icon = "󰈞 " } }, -- 
 					{ "<leader>g", group = "Git", icon = { icon = " " } }, --   
@@ -45,6 +46,8 @@ return {
 					{ "<leader>h", group = "Sidekick(AI)", icon = { icon = " " } },
 					{ "<leader>i", group = "Icon", icon = { icon = "󰥷 " } },
 					{ "<leader>l", group = "i18n", icon = { icon = "󰗊 ", color = "cyan" } },
+					{ "<leader>n", group = "Noice", icon = { icon = "󰎟 ", color = "cyan" } },
+					{ "<leader>o", group = "Overseer", icon = { icon = "󰑮 " } },
 					{ "<leader>r", group = "Rest", icon = { icon = " ", color = "blue" } },
 					{ "<leader>s", group = "search/replace", icon = "󰛔 " }, --     
 					{ "<leader>t", group = "ToggleTerm", icon = { icon = " " } },
@@ -63,6 +66,7 @@ return {
 					-- { "gx", desc = "Open with system app" },
 					{ "K", desc = "Documentation", icon = " " },
 					{ "<leader>cr", desc = "Rename", icon = { icon = "󰑕 ", color = "purple" } },
+					{ "<leader>.", desc = "Todo List", icon = { icon = " ", color = "yellow" } },
 					{ "<leader>L", "<cmd>Lazy<CR>", desc = "Lazy", icon = "󰒲 " },
 					{ "<leader>M", "<cmd>Mason<CR>", desc = "Mason", icon = " " },
 				},
@@ -74,7 +78,7 @@ return {
 					{ pattern = "nvimtree", icon = "" },
 					{ pattern = "indent right", icon = "󰔰 ", hl = "Function" },
 					{ pattern = "indent left", icon = "󰶢 ", hl = "Function" },
-					{ pattern = "no highlight search", icon = "󰹏 ", color = "Yellow" },
+					{ pattern = "no highlight search", icon = "󰹏 ", color = "yellow" },
 					{ pattern = "keymap", icon = " " },
 					{ pattern = "lazygit", icon = " " },
 					{ pattern = "toggleterm", icon = " " },

@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+REMOTE_DIR="dotfiles"
+SSH_CONFIG="${HOME}/.ssh/config"
+DRY_RUN=false
+WITH_GIT=false
+TARGETS=()
+
+usage() {
+  cat <<'EOF'
+Usage: dot-sync [options] [host...]
+
+单纯通过 rsync 将本地 dotfiles 同步到一台或多台服务器。
+不传 host 时，自动从 ~/.ssh/config 读取服务器并用 fzf 选择（Tab 可多选）。
+
+Options:
+  -n, --dry-run       仅预览差异，不实际写入/删除远端文件
+  --with-git          一并同步 .git 目录（默认排除 .git）
+  -s, --src <dir>     本地源目录（默认: ~/dotfiles）
+  -d, --dest <dir>    远端目标目录（默认: ~/dotfiles）
+  -h, --help          显示此帮助
+
+Examples:
+  dot-sync              # 交互选择服务器（fzf 支持 Tab 多选）
+  dot-sync al           # 同步到 al
+  dot-sync -n al        # 仅预览同步差异
+  dot-sync al dev1 dev2 # 批量同步到多台服务器
+EOF
+}
+
+while (($# > 0)); do
+  case "$1" in
+    -n | --dry-run) DRY_RUN=true; shift ;;
+    --with-git) WITH_GIT=true; shift ;;
+    -s | --src)
+      [[ $# -ge 2 ]] || { echo "Error: $1 requires a directory" >&2; exit 1; }
+      SRC_DIR="$2"; shift 2 ;;
+    -d | --dest)
+      [[ $# -ge 2 ]] || { echo "Error: $1 requires a directory" >&2; exit 1; }
+      REMOTE_DIR="$2"; shift 2 ;;
+    -h | --help) usage; exit 0 ;;
+    --) shift; TARGETS+=("$@"); break ;;
+    -*)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1 ;;
+    *)
+      TARGETS+=("$1"); shift ;;
+  esac
+done
+
+command -v rsync >/dev/null 2>&1 || { echo "Error: rsync not found" >&2; exit 1; }
+[[ -d "$SRC_DIR" ]] || { echo "Error: source directory not found: $SRC_DIR" >&2; exit 1; }
+
+list_hosts() {
+  awk '
+    BEGIN { IGNORECASE = 1 }
+    /^[[:space:]]*Host[[:space:]]+/ {
+      for (i = 2; i <= NF; i++) {
+        host = $i
+        if (host ~ /[*?]/ || host ~ /^!/) continue
+        if (host ~ /^(github\.com|gitlab\.com|gitee\.com|bitbucket\.org|aur\.archlinux\.org)$/) continue
+        if (!seen[host]++) print host
+      }
+    }
+  ' "$SSH_CONFIG"
+}
+
+if ((${#TARGETS[@]} == 0)); then
+  [[ -f "$SSH_CONFIG" ]] || { echo "Error: SSH config not found: $SSH_CONFIG" >&2; exit 1; }
+  mapfile -t hosts < <(list_hosts)
+  ((${#hosts[@]} > 0)) || { echo "Error: no Host entries found in $SSH_CONFIG" >&2; exit 1; }
+
+  if command -v fzf >/dev/null 2>&1; then
+    mapfile -t TARGETS < <(
+      printf '%s\n' "${hosts[@]}" | fzf \
+        --multi \
+        --height=45% \
+        --reverse \
+        --border=rounded \
+        --prompt='dot-sync (Tab多选)> ' \
+        --preview='ssh -G {} 2>/dev/null | grep -E "^(hostname|user|port|identityfile) "' \
+        --preview-window='right:45%:wrap' \
+        || true
+    )
+  else
+    echo "fzf not found, falling back to numbered menu:"
+    select host in "${hosts[@]}"; do
+      [[ -n "${host:-}" ]] && TARGETS=("$host")
+      break
+    done
+  fi
+fi
+
+if ((${#TARGETS[@]} == 0)); then
+  echo "未选择服务器，已取消。"
+  exit 0
+fi
+
+rsync_opts=(-avz --delete --progress)
+[[ "$WITH_GIT" == false ]] && rsync_opts+=(--exclude='.git')
+[[ "$DRY_RUN" == true ]] && rsync_opts+=(--dry-run)
+
+src_path="${SRC_DIR%/}/"
+dest_path="${REMOTE_DIR%/}/"
+
+failed=()
+for host in "${TARGETS[@]}"; do
+  echo "==> Syncing ${src_path} -> ${host}:${dest_path}"
+  if rsync "${rsync_opts[@]}" "$src_path" "${host}:${dest_path}"; then
+    echo "==> [OK] ${host}"
+  else
+    echo "==> [FAIL] ${host}" >&2
+    failed+=("$host")
+  fi
+done
+
+if ((${#failed[@]} > 0)); then
+  echo "同步失败的服务器: ${failed[*]}" >&2
+  exit 1
+fi

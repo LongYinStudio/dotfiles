@@ -4,6 +4,16 @@ return {
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
 		cmd = { "ConformInfo", "InstallAllFormatter" },
+		keys = {
+			{
+				"<leader>cf",
+				function()
+					require("conform").format({ async = true, lsp_format = "fallback" })
+				end,
+				mode = { "n", "v" },
+				desc = "Format Buffer",
+			},
+		},
 		init = function()
 			vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
 		end,
@@ -48,9 +58,10 @@ return {
 					c = { "clang_format" },
 					cpp = { "clang_format" },
 					rust = { "rustfmt" }, --  rustfmt 得由rustup安装 不能用mason (rustup component add rustfmt)
-					sh = { "shellcheck", "shfmt" },
-					zsh = { "shfmt", "shellcheck" },
-					java = { "clang_format", "google-java-format" }, -- google-java-format 不自动安装
+					sh = { "shfmt" },
+					bash = { "shfmt" },
+					zsh = { "shfmt" },
+					java = { "google-java-format", "clang_format", stop_after_first = true }, -- google-java-format 不自动安装
 					-- typst = { "typstfmt" },
 				},
 			})

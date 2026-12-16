@@ -24,10 +24,12 @@ return {
 					vim.opt_local.signcolumn = "no"
 				end,
 				on_open = function(terminal)
-					local nvimtree_view = require("nvim-tree.view")
-					if nvimtree_view.is_visible() and terminal.direction == "horizontal" then
-						require("nvim-tree.api").tree.toggle({ find_file = false, focus = false })
-						require("nvim-tree.api").tree.toggle({ find_file = false, focus = false })
+					if package.loaded["nvim-tree.view"] then
+						local nvimtree_view = require("nvim-tree.view")
+						if nvimtree_view.is_visible() and terminal.direction == "horizontal" then
+							require("nvim-tree.api").tree.toggle({ find_file = false, focus = false })
+							require("nvim-tree.api").tree.toggle({ find_file = false, focus = false })
+						end
 					end
 				end,
 				open_mapping = [[<C-t>]], -- 0-9 加 C-t 可以切换终端, :ToggleTermToggleAll 可以查看所有
@@ -45,19 +47,20 @@ return {
 				shading_factor = -10,
 			})
 
-			function _G.set_terminal_keymaps()
-				local opts = { buffer = 0 }
-				-- vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
-				-- vim.keymap.set("t", "jk", [[<C-\><C-n>]], opts)
-				vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
-				vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
-				vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
-				vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
-				vim.keymap.set("t", "<C-w>", [[<C-\><C-n><C-w>]], opts)
-			end
-
-			-- if you only want these mappings for toggle term use term://*toggleterm#* instead
-			vim.cmd("autocmd! TermOpen term://* lua set_terminal_keymaps()")
+			vim.api.nvim_create_autocmd("TermOpen", {
+				group = vim.api.nvim_create_augroup("ToggleTermKeymaps", { clear = true }),
+				pattern = "term://*toggleterm#*",
+				callback = function(ev)
+					local opts = { buffer = ev.buf }
+					-- vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
+					-- vim.keymap.set("t", "jk", [[<C-\><C-n>]], opts)
+					vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
+					vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
+					vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
+					vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
+					vim.keymap.set("t", "<C-w>", [[<C-\><C-n><C-w>]], opts)
+				end,
+			})
 		end,
 	},
 }

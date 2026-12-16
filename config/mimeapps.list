@@ -1,38 +1,38 @@
-; [Added Associations] 没必要加
-; ln -s ~/.config/mimeapps.list ~/.local/share/applications/mimeapps.list # 部分应用
-; update-desktop-database ~/.local/share/applications
+# [Added Associations] 没必要加
+# ln -s ~/.config/mimeapps.list ~/.local/share/applications/mimeapps.list # 部分应用
+# update-desktop-database ~/.local/share/applications
+# 不能用;注释，gio不支持
 [Default Applications]
 # link (Browser....)
 x-scheme-handler/http=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop
 x-scheme-handler/https=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop
 x-scheme-handler/about=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop
 x-scheme-handler/unknown=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop
-x-scheme-handler/clash=clash-verge.desktop;
-x-scheme-handler/mailto=userapp-Thunderbird-QVJAR2.desktop;
-x-scheme-handler/mid=userapp-Thunderbird-QVJAR2.desktop;
-x-scheme-handler/tel=org.kde.kdeconnect.handler.desktop
-x-scheme-handler/postman=Postman.desktop
-clash=clash-verge-handler.desktop;
-clash-verge=clash-verge-handler.desktop;
+x-scheme-handler/clash=clash-verge-handler.desktop;
+x-scheme-handler/clash-verge=clash-verge-handler.desktop;
+# x-scheme-handler/mailto=userapp-Thunderbird-QVJAR2.desktop;
+# x-scheme-handler/mid=userapp-Thunderbird-QVJAR2.desktop;
+x-scheme-handler/tel=org.kde.kdeconnect.handler.desktop;
+# x-scheme-handler/postman=Postman.desktop;
 
 # Email
-x-scheme-handler/mailto=org.kde.kmail2.desktop
+# x-scheme-handler/mailto=org.kde.kmail2.desktop
 
 # Geo 地图
-x-scheme-handler/geo=marble_geo.desktop
+x-scheme-handler/geo=openstreetmap-geo-handler.desktop;marble_geo.desktop;
 
 # File Manager
 inode/directory=org.kde.dolphin.desktop;org.gnome.Nautilus.desktop;
 
 # Text
-text/plain=org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-text/markdown=typora.desktop;visual-studio-code.desktop;code.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-text/x-cmake=org.kde.kate.desktop;org.kde.kwrite.desktopnvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-text/html=google-chrome.desktop;
-application/x-docbook+xml=org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/json=org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/x-yaml=org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/toml=org.kde.kate.desktop;org.kde.kwrite.desktop;nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/plain=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/markdown=typora.desktop;com.microsoft.VSCode.desktop;visual-studio-code.desktop;code.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/x-cmake=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/html=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop;
+application/x-docbook+xml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/json=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/x-yaml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/toml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
 
 # PDF Viewer
 application/pdf=okularApplication_pdf.desktop;microsoft-edge.desktop;
@@ -73,15 +73,15 @@ application/zstd=org.kde.ark.desktop;org.gnome.FileRoller.desktop;
 application/x-lha=org.kde.ark.desktop;org.gnome.FileRoller.desktop;
 
 # Image
-image/avif=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;org.gimp.GIMP.desktop;
-image/bmp=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;org.gimp.GIMP.desktop;
-image/heif=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;org.gimp.GIMP.desktop;
-image/jpeg=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;org.gimp.GIMP.desktop;
-image/png=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;org.gimp.GIMP.desktop;
-image/webp=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;org.gimp.GIMP.desktop;
-image/x-icns=org.kde.gwenview.desktop;org.gimp.GIMP.desktop;
-image/x-psd=org.gimp.GIMP.desktop;
-image/gif=org.kde.gwenview.destop;
+image/avif=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/bmp=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/heif=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/jpeg=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/png=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/webp=org.kde.gwenview.desktop;org.nomacs.ImageLounge.desktop;feh.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/x-icns=org.kde.gwenview.desktop;gimp.desktop;org.gimp.GIMP.desktop;
+image/x-psd=gimp.desktop;org.gimp.GIMP.desktop;
+image/gif=org.kde.gwenview.desktop;
 image/jxl=org.kde.gwenview.desktop;
 image/x-eps=org.kde.gwenview.desktop;
 image/x-ico=org.kde.gwenview.desktop;
@@ -93,7 +93,7 @@ image/x-xpixmap=org.kde.gwenview.desktop;
 image/tiff=org.kde.gwenview.desktop;
 image/x-webp=org.kde.gwenview.desktop;
 image/x-tga=org.kde.gwenview.desktop;
-image/x-xcf=org.gimp.GIMP.desktop;org.kde.gwenview.desktop;
+image/x-xcf=gimp.desktop;org.gimp.GIMP.desktop;org.kde.gwenview.desktop;
 application/x-krita=org.kde.krita.desktop;org.kde.gwenview.desktop
 
 # Music Player
@@ -152,13 +152,10 @@ video/x-theora=vlc.desktop;mpv.desktop;
 video/x-theora+ogg=vlc.desktop;mpv.desktop;
 application/x-matroska=vlc.desktop;mpv.desktop;
 
-; # Discover
-; x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop
-; application/vnd.debian.binary-package=org.kde.discover.desktop
-application/vnd.openxmlformats-officedocument.wordprocessingml.document=wps-office-wps.desktop
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=wps-office-wps.desktop
-application/vnd.ms-excel=wps-office-wps.desktop
-[Added Associations]
-application/vnd.openxmlformats-officedocument.wordprocessingml.document=wps-office-wps.desktop
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=wps-office-wps.desktop
-application/vnd.ms-excel=wps-office-wps.desktop
+# # Discover
+# x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop
+# application/vnd.debian.binary-package=org.kde.discover.desktop
+# Office
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=wps-office-wps.desktop;
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=wps-office-et.desktop;
+application/vnd.ms-excel=wps-office-et.desktop;

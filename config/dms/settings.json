@@ -193,13 +193,13 @@
   "updaterTerminalAdditionalParams": "",
   "screenPreferences": {},
   "showOnLastDisplay": {},
-  "acMonitorTimeout": 0,
-  "acLockTimeout": 0,
+  "acMonitorTimeout": 300,
+  "acLockTimeout": 600,
   "acSuspendTimeout": 0,
-  "batteryMonitorTimeout": 0,
-  "batteryLockTimeout": 0,
-  "batterySuspendTimeout": 0,
-  "lockBeforeSuspend": false,
+  "batteryMonitorTimeout": 300,
+  "batteryLockTimeout": 600,
+  "batterySuspendTimeout": 1800,
+  "lockBeforeSuspend": true,
   "loginctlLockIntegration": true,
   "launchPrefix": "",
   "configVersion": 42,
@@ -835,5 +835,10 @@
     "suspend",
     "restart"
   ],
-  "osdWorkspaceEnabled": false
+  "osdWorkspaceEnabled": false,
+  "clipboardVisibleEntryActions": [
+    "pin",
+    "edit",
+    "delete"
+  ]
 }

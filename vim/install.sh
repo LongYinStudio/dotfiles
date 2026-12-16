@@ -5,6 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_VIMRC="$HOME/.vimrc"
 COPY_MODE=false
 INSTALL_PLUGINS=true
+# 默认使用 gh-proxy（gh-proxy.com 目前 git clone 触发 429，故默认用 gh-proxy.org；可用环境变量 GH_PROXY 覆盖）
+GH_PROXY="${GH_PROXY:-https://gh-proxy.org}"
 
 for arg in "$@"; do
   case "$arg" in
@@ -37,13 +39,17 @@ else
 fi
 
 if [[ "$INSTALL_PLUGINS" == true ]]; then
+  GH_PROXY="${GH_PROXY%/}"
   if [[ ! -f "$HOME/.vim/autoload/plug.vim" ]]; then
-    echo "==> Installing vim-plug..."
+    echo "==> Installing vim-plug via $GH_PROXY ..."
     curl -fLo "$HOME/.vim/autoload/plug.vim" --create-dirs \
-      https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+      "${GH_PROXY}/https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
   fi
-  echo "==> Installing / updating Vim plugins..."
-  vim +'PlugInstall --sync' +qall
+  echo "==> Installing / updating Vim plugins via $GH_PROXY ..."
+  vim \
+    --cmd "let g:plug_url_format='${GH_PROXY}/https://github.com/%s.git'" \
+    --cmd "let g:plug_threads=4" \
+    +'PlugInstall --sync' +qall
   echo "==> Done!"
 else
   echo "==> 已跳过插件安装（纯原生模式可直接使用）"

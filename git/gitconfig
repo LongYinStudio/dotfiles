@@ -3,22 +3,38 @@
 	name = LongYinStudio
 [core]
   editor = nvim
-	ignorecase = false
-# 执行tools_install.sh用cargo安装，默认不启用
-#  pager = delta
+  ignorecase = false
+  # 若新机器未安装 delta，请同时注释此处 pager 与下方 [interactive] diffFilter
+  # pager = delta
 
 [commit]
-	template = ~/.gitmessage
+  template = ~/.gitmessage
+  gpgSign = false
 
-# delta 配置
-[delta]
-  side-by-side = true
-  navigate = true  # use n and N to move between diff sections
-  dark = true      # or light = true, or omit for auto-detection
-[interactive]
-  diffFilter = delta --color-only
+# delta 配置（默认禁用，按需与上方 core.pager 一起启用）
+# [delta]
+#   side-by-side = true
+#   navigate = true  # use n and N to move between diff sections
+#   dark = true      # or light = true, or omit for auto-detection
+# [interactive]
+#   diffFilter = delta --color-only
 [merge]
   conflictstyle = zdiff3
+  tool = git-conflict
+[mergetool "git-conflict"]
+  cmd = nvim +DiffviewOpen
+  trustExitCode = true
+[mergetool]
+  keepBackup = false
+[pull]
+  rebase = false
+[push]
+  recurseSubmodules = check
+[filter "lfs"]
+  clean = git-lfs clean -- %f
+  smudge = git-lfs smudge -- %f
+  process = git-lfs filter-process
+  required = true
 
 [color]
   ui = auto

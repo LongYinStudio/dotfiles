@@ -4,6 +4,7 @@ return {
 		"BufReadPre",
 		"BufNewFile",
 	},
+	cmd = { "InstallAllLinter" },
 	config = function()
 		local lint = require("lint")
 
@@ -14,9 +15,19 @@ return {
 			javascriptreact = { "eslint_d" },
 			typescriptreact = { "eslint_d" },
 			svelte = { "eslint_d" },
+			sh = { "shellcheck" },
+			bash = { "shellcheck" },
 		}
 
-		lint.linters.codespell.args = { "--ignore-words ~/.config/codespell/ignore_words" }
+		local codespell_ignore = vim.fn.expand("~/.config/codespell/ignore_words")
+		if vim.uv.fs_stat(codespell_ignore) then
+			lint.linters.codespell.args = {
+				"--ignore-words",
+				codespell_ignore,
+				"--stdin-single-line",
+				"-",
+			}
+		end
 
 		vim.api.nvim_create_user_command("InstallAllLinter", function()
 			local packages = { "eslint_d" }
@@ -24,6 +35,7 @@ return {
 		end, {})
 
 		vim.api.nvim_create_autocmd({ "BufWritePost" }, {
+			group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
 			callback = function()
 				-- try_lint without arguments runs the linters defined in `linters_by_ft`
 				-- for the current filetype

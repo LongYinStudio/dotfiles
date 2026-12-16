@@ -1,0 +1,33 @@
+;; ============================================================================
+;; Kanata 极简 Neovim 配置：CapsLock 短按 Esc，长按 / 组合键左 Ctrl
+;; 紧急退出快捷键：LCtrl + Space + Esc
+;; 注意：使用前请先停止 keyd（sudo systemctl disable --now keyd），
+;;       否则 keyd 的 [ids] * 会反抓 kanata 虚拟键盘导致死锁。
+;; 文档参考：https://github.com/jtroo/kanata/blob/main/docs/config.adoc
+;; ============================================================================
+
+(defcfg
+  ;; 必须开启：让 tap-hold-press 能感知所有未列在 defsrc 中的按键（如 Ctrl+c/d/u/f/w/hjkl）
+  process-unmapped-keys yes
+  ;; 排除虚拟输入设备，同时兼容笔记本内置键盘与后续外接键盘
+  linux-dev-names-exclude (
+    "keyd virtual keyboard"
+    "LogiOps Virtual Input"
+  )
+)
+
+(defsrc
+  caps
+)
+
+(defalias
+  ;; tap-hold-press:
+  ;;   - 单独轻按 CapsLock（200ms 内松开）-> Esc
+  ;;   - 按住 CapsLock 同时按任意其他键（哪怕只隔 10ms）-> 立即触发 Left Ctrl，零延迟
+  ;;   - 单独按住超过 200ms（如配合鼠标 Ctrl+点击）-> Left Ctrl
+  escctrl (tap-hold-press 200 200 esc lctl)
+)
+
+(deflayer base
+  @escctrl
+)
