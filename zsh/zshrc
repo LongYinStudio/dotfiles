@@ -24,11 +24,6 @@ source "$ZSH"/oh-my-zsh.sh
 [[ $(command -v trash) ]] && alias rm="trash"
 pacmanlist() { LC_ALL=C pacman -Qi | awk '/^Name/{name=$3} /^Installed Size/{print $4$5, name}' | sort -h; } # 列出已安软件及大小
 alias pm="pacman"
-alias \
-  apti="sudo apt install" \
-  aptp="sudo apt purge" \
-  aptar="sudo apt autoremove" \
-  apts="apt search"
 alias zshconfig="vim ~/.zshrc"
 alias ..="cd .." ...="cd ../.." ....="cd ../../.." .....="cd ../../../.."
 alias ~="cd ~"
@@ -66,10 +61,11 @@ typeset -U path PATH # 自动对 PATH / path 数组去重
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 # export JAVA_HOME=$HOME/dev-tools/jdk1.8.0_421
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export HBUILDERX_CLI_PATH="/home/longyinstudio/dev-tools/HBuilderX/cli"
+# export HBUILDERX_CLI_PATH="/home/longyinstudio/dev-tools/HBuilderX/cli"
+export HBUILDERX_CLI_PATH="/opt/hbuilderx-alpha/cli"
 export ANDROID_HOME=$HOME/.android-sdk
 
-export PATH="$JAVA_HOME/bin:$HOME/bin:$HOME/dev-tools/go/bin:/usr/local/mysql/bin:$PATH:/opt/android-sdk/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
+export PATH="$JAVA_HOME/bin:$HOME/bin:$HOME/dev-tools/go/bin:/usr/local/mysql/bin:/opt/android-sdk/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$HOME/.local/share/mise/shims:$PATH"
 
 # 换用fnm 已移除nvm配置
 # curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "$HOME/.fnm" --skip-shell
@@ -289,3 +285,4 @@ fi
 [[ $(command -v zoxide) ]] && eval "$(zoxide init zsh)"
 [[ $(command -v atuin) ]] && eval "$(atuin init zsh --disable-up-arrow)"
 [[ $(command -v navi) ]] && eval "$(navi widget zsh)" && export NAVI_PATH="$HOME/dotfiles/navi"
+[[ $(command -v mise) ]] && eval "$(mise activate zsh)"

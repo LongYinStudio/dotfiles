@@ -1,0 +1,31 @@
+name: "windows"
+
+services:
+  windows:
+    image: "ghcr.io/dockur/windows:latest"
+    container_name: "windows"
+    environment:
+      VERSION: "${WIN_VERSION:-11}"
+      RAM_SIZE: "${WIN_RAM:-8G}"
+      CPU_CORES: "${WIN_CORES:-8}"
+      DISK_SIZE: "${WIN_DISK:-32G}"
+      USERNAME: "${WIN_USER:?set WIN_USER in windows/.env}"
+      PASSWORD: "${WIN_PASS:?set WIN_PASS in windows/.env}"
+      HOME: "${HOME}"
+      LANGUAGE: "${WIN_LANG:-English}"
+      # USB 直通示例：先取消下面两行注释，再按需填写 vendorid/productid
+      # ARGUMENTS: "-device usb-host,vendorid=0x091e,productid=0x51b8"
+    cap_add:
+      - "NET_ADMIN"
+    privileged: true
+    ports:
+      - "8006:8006"             # Web 管理界面 (noVNC)
+      - "3389:3389/tcp"         # RDP
+      - "3389:3389/udp"
+    stop_grace_period: "2m"
+    restart: "no"
+    volumes:
+      - "./storage:/storage"    # Windows 系统盘持久化
+      - "${HOME}:/shared"       # 宿主机家目录 -> Windows 内 \\host.lan\Data
+    devices:
+      - "/dev/kvm"

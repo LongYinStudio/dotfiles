@@ -25,14 +25,14 @@ x-scheme-handler/geo=openstreetmap-geo-handler.desktop;marble_geo.desktop;
 inode/directory=org.kde.dolphin.desktop;org.gnome.Nautilus.desktop;
 
 # Text
-text/plain=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/plain=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
 text/markdown=typora.desktop;com.microsoft.VSCode.desktop;visual-studio-code.desktop;code.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-text/x-cmake=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+text/x-cmake=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
 text/html=microsoft-edge.desktop;microsoft-edge-stable.desktop;firefox.desktop;google-chrome.desktop;
-application/x-docbook+xml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/json=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/x-yaml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
-application/toml=org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/x-docbook+xml=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/json=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/x-yaml=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
+application/toml=winc.desktop;org.kde.kate.desktop;org.kde.kwrite.desktop;org.neovim.nvim.desktop;org.gnome.TextEditor.desktop;org.gnome.gedit.desktop;
 
 # PDF Viewer
 application/pdf=okularApplication_pdf.desktop;microsoft-edge.desktop;

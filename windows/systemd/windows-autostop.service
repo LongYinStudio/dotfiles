@@ -1,0 +1,7 @@
+[Unit]
+Description=Windows container auto-stop check
+Documentation=https://github.com/dockur/windows
+
+[Service]
+Type=oneshot
+ExecStart=@WIN_BIN@ --autostop

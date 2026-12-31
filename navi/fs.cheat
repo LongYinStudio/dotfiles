@@ -69,3 +69,34 @@ dust <dir>
 
 # 交互式分析目录占用
 gdu <dir>
+
+; 文件属性 (chattr / lsattr)
+
+$ target: fd -H --maxdepth 3 .
+
+# 查看文件或目录扩展属性
+lsattr <target>
+
+# 递归查看目录下文件扩展属性
+lsattr -R <dir>
+
+# 锁定文件（禁止修改、重命名、删除，甚至 root 也不可改）
+sudo chattr +i <target>
+
+# 解除文件锁定（允许修改与删除）
+sudo chattr -i <target>
+
+# 递归锁定目录及内部所有文件
+sudo chattr -R +i <dir>
+
+# 递归解除目录锁定
+sudo chattr -R -i <dir>
+
+# 设为仅追加模式（适合日志，只能追加不能清空/删改）
+sudo chattr +a <target>
+
+# 取消仅追加模式
+sudo chattr -a <target>
+
+# Btrfs 禁用写时复制 CoW（适合虚拟机镜像/数据库，新建文件生效）
+sudo chattr +C <target>

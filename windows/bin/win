@@ -1,0 +1,390 @@
+#!/usr/bin/env bash
+# 启动/管理 podman 或 docker 中的 Windows 11，并通过 RDP (RemoteApp) 打开桌面或单个程序
+set -euo pipefail
+
+WIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONTAINER="windows"
+STARTING_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/win_starting"
+ACTIVE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/win_last_active"
+
+mkdir -p "$(dirname "$STARTING_FILE")"
+
+notify() {
+  local msg="$1"
+  echo "$msg"
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send --icon windows --app-name Windows Windows "$msg" || true
+  fi
+}
+
+# 加载 .env（不强制校验凭据）；shell 中显式传入的 WIN_* 优先级高于 .env
+load_env_file() {
+  local env_file="$WIN_DIR/.env"
+  [[ -f "$env_file" ]] || return 0
+  set -a
+  # shellcheck disable=SC1090
+  source "$env_file"
+  set +a
+}
+
+_ENV_RUNTIME="${WIN_RUNTIME:-}"
+_ENV_IDLE_MIN="${WIN_IDLE_MIN:-}"
+_ENV_START_TIMEOUT="${WIN_START_TIMEOUT:-}"
+_ENV_RDP_HOST="${WIN_RDP_HOST:-}"
+_ENV_RDP_PORT="${WIN_RDP_PORT:-}"
+_ENV_RDP_SIZE="${WIN_RDP_SIZE:-}"
+_ENV_RDP_SCALE="${WIN_RDP_SCALE:-}"
+load_env_file
+RUNTIME="${_ENV_RUNTIME:-${WIN_RUNTIME:-podman}}"
+IDLE_MIN="${_ENV_IDLE_MIN:-${WIN_IDLE_MIN:-10}}"
+START_TIMEOUT="${_ENV_START_TIMEOUT:-${WIN_START_TIMEOUT:-120}}"
+RDP_HOST="${_ENV_RDP_HOST:-${WIN_RDP_HOST:-127.0.0.1}}"
+RDP_PORT="${_ENV_RDP_PORT:-${WIN_RDP_PORT:-3389}}"
+RDP_SIZE="${_ENV_RDP_SIZE:-${WIN_RDP_SIZE:-2832x1698}}"
+RDP_SCALE="${_ENV_RDP_SCALE:-${WIN_RDP_SCALE:-140}}"
+
+check_runtime() {
+  case "$RUNTIME" in
+    podman|docker) ;;
+    *) notify "错误：WIN_RUNTIME 只能是 podman 或 docker，当前为: $RUNTIME"; return 1 ;;
+  esac
+  if ! command -v "$RUNTIME" >/dev/null 2>&1; then
+    notify "错误：未找到 $RUNTIME 命令"
+    return 1
+  fi
+}
+
+# 统一运行时调用：podman / docker 的 ps/start/stop/logs 参数一致
+rt() {
+  "$RUNTIME" "$@"
+}
+
+# compose up -d，供首次创建容器或切换运行时后重建容器使用
+compose_up() {
+  check_runtime || return 1
+  if [[ "$RUNTIME" == "podman" ]]; then
+    if command -v podman-compose >/dev/null 2>&1; then
+      podman-compose -f "$WIN_DIR/docker-compose.yml" up -d
+    else
+      podman compose -f "$WIN_DIR/docker-compose.yml" up -d
+    fi
+  else
+    docker compose -f "$WIN_DIR/docker-compose.yml" up -d
+  fi
+}
+
+load_env() {
+  if [[ -z "${WIN_USER:-}" || -z "${WIN_PASS:-}" ]]; then
+    notify "错误：WIN_USER / WIN_PASS 不能为空，请编辑 $WIN_DIR/.env"
+    return 1
+  fi
+}
+
+is_running() {
+  rt ps --format '{{.Names}}' 2>/dev/null | grep -qx "$CONTAINER"
+}
+
+container_exists() {
+  rt container inspect "$CONTAINER" >/dev/null 2>&1
+}
+
+win_start() {
+  check_runtime || return 1
+  if is_running; then
+    # 清理上次异常退出残留的启动标记，避免 autostop 被永久跳过
+    rm -f "$STARTING_FILE"
+    return 0
+  fi
+
+  touch "$STARTING_FILE"
+  if ! container_exists; then
+    notify "Creating windows container with $RUNTIME..."
+    compose_up || { rm -f "$STARTING_FILE"; return 1; }
+  else
+    notify "Starting windows ($RUNTIME)..."
+    rt start "$CONTAINER"
+  fi
+
+  # 记录启动前的日志行数，只检测本次启动新增的内容
+  # （podman logs --since 对无时间戳日志会返回空，docker/podman 通用的做法是增量取行）
+  log_line_count() {
+    rt logs "$CONTAINER" 2>&1 | wc -l
+  }
+  local before
+  before="$(log_line_count)"
+
+  local elapsed=0
+  while (( elapsed < START_TIMEOUT )); do
+    if rt logs "$CONTAINER" 2>&1 | tail -n "+$((before + 1))" | strings | grep -q "Windows started successfully"; then
+      sleep 2
+      rm -f "$STARTING_FILE"
+      notify "Windows started."
+      return 0
+    fi
+    sleep 1
+    elapsed=$((elapsed + 1))
+  done
+
+  rm -f "$STARTING_FILE"
+  notify "Timeout waiting for Windows to start"
+  return 1
+}
+
+win_stop() {
+  check_runtime || return 1
+  notify "Stopping windows..."
+  pkill -x xfreerdp3 2>/dev/null || true
+  rt stop "$CONTAINER" >/dev/null
+}
+
+win_autostop() {
+  check_runtime || return 1
+  is_running || return 0
+
+  if [[ -f "$STARTING_FILE" ]]; then
+    echo "Windows is starting up, skipping autostop check."
+    return 0
+  fi
+
+  if pgrep -x xfreerdp3 >/dev/null 2>&1; then
+    touch "$ACTIVE_FILE"
+    echo "Active Windows sessions detected, keeping running."
+    return 0
+  fi
+
+  if [[ ! -f "$ACTIVE_FILE" ]]; then
+    touch "$ACTIVE_FILE"
+    echo "No active Windows sessions, starting idle timer."
+    return 0
+  fi
+
+  if [[ -n "$(find "$ACTIVE_FILE" -mmin "+${IDLE_MIN}" -print -quit 2>/dev/null)" ]]; then
+    echo "No active Windows sessions for ${IDLE_MIN} minutes, stopping..."
+    win_stop
+    rm -f "$ACTIVE_FILE"
+  else
+    echo "No active Windows sessions, but within idle timeout."
+  fi
+}
+
+# 窗口管理后端：按当前会话自动选择（KDE/XWayland → Hyprland → niri → 无）
+wm_backend() {
+  if [[ -n "${NIRI_SOCKET:-}" ]] && command -v niri >/dev/null 2>&1; then
+    echo niri
+  elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
+    echo hyprland
+  elif command -v wmctrl >/dev/null 2>&1 \
+    && command -v xprop >/dev/null 2>&1 \
+    && xprop -root _NET_SUPPORTED 2>/dev/null | grep -q _NET_CLIENT_LIST; then
+    echo wmctrl
+  else
+    echo none
+  fi
+}
+
+# 返回匹配 class 的窗口列表，每行 "id\thas_title"（有标题的排前）
+wm_windows() {
+  local class="$1"
+  local backend
+  backend="$(wm_backend)"
+  case "$backend" in
+    niri)
+      local json
+      json="$(niri msg --json windows 2>/dev/null)" || return 0
+      printf '%s\n' "$json" \
+        | jq -r --arg class "$class" \
+          '.[] | select(.app_id == $class) | {id: .id, has_title: (.title != "")} | [.id, .has_title] | @tsv' \
+        | sort -k2 -r
+      ;;
+    hyprland)
+      local json
+      json="$(hyprctl -j clients 2>/dev/null)" || return 0
+      printf '%s\n' "$json" \
+        | jq -r --arg class "$class" \
+          '.[] | select(.class == $class) | {id: (.address | tostring), has_title: (.title != "")} | [.id, .has_title] | @tsv' \
+        | sort -k2 -r
+      ;;
+    wmctrl)
+      # wmctrl -lx 第 3 列为 WM_CLASS（instance.class），第 5 列起为窗口标题
+      wmctrl -lx 2>/dev/null | awk -v c="$class" '
+        NF < 5 { next }
+        {
+          split($3, parts, ".")
+          if (parts[1] != c && parts[2] != c) next
+          title = ""
+          for (i = 5; i <= NF; i++) title = title (i > 5 ? " " : "") $i
+          print $1 "\t" (title != "" ? "true" : "false")
+        }
+      ' | sort -k2 -r
+      ;;
+    *) return 0 ;;
+  esac
+}
+
+wm_focus() {
+  local id="$1"
+  case "$(wm_backend)" in
+    niri)     niri msg action focus-window --id "$id" 2>/dev/null ;;
+    hyprland) hyprctl dispatch focuswindow "address:$id" >/dev/null 2>&1 ;;
+    wmctrl)   wmctrl -i -a "$id" 2>/dev/null ;;
+    *)        return 0 ;;
+  esac
+}
+
+# 隐藏 RemoteApp 模式下 xfreerdp 附带的无标题辅助窗口
+wm_hide() {
+  local id="$1"
+  case "$(wm_backend)" in
+    niri)
+      niri msg action move-window-to-floating --id "$id" 2>/dev/null
+      niri msg action set-window-width 1 --id "$id" 2>/dev/null
+      niri msg action set-window-height 1 --id "$id" 2>/dev/null
+      niri msg action move-floating-window --id "$id" -x 5000 -y 5000 2>/dev/null
+      ;;
+    wmctrl)
+      if command -v xdotool >/dev/null 2>&1; then
+        xdotool windowunmap "$id" 2>/dev/null || true
+      fi
+      ;;
+    *) return 0 ;;
+  esac
+}
+
+launch_app() {
+  win_start || return 1
+  load_env || return 1
+
+  local app_path="${1:-}"
+  local wm_class="win-desktop"
+  local hide_windows=false
+  local app_args=()
+
+  if [[ -n "$app_path" ]]; then
+    local app_name="${app_path##*\\}"
+    app_name="${app_name%.[eE][xX][eE]}"
+    wm_class="win-${app_name}"
+    app_args=(/app:program:"$app_path",name:"$app_name")
+    hide_windows=true
+    notify "Launching Windows app $app_name"
+  else
+    notify "Launching Windows desktop"
+  fi
+
+  local first_match
+  first_match="$(wm_windows "$wm_class" | head -1)"
+  local existing_id="${first_match%%$'\t'*}"
+  local existing_has_title="${first_match##*$'\t'}"
+  if [[ -n "$existing_id" && "$existing_has_title" == "true" ]]; then
+    echo "Window already exists, focusing: $existing_id"
+    wm_focus "$existing_id"
+    return 0
+  fi
+
+  local logfile
+  logfile="$(mktemp /tmp/xfreerdp.XXXXXX.log)"
+
+  local rdp_args=(
+    "/u:${WIN_USER}"
+    "/p:${WIN_PASS}"
+    "/v:${RDP_HOST}"
+    "/port:${RDP_PORT}"
+    /cert:ignore /clipboard -wallpaper /sound:sys:pulse /microphone:sys:pulse
+    -compression "/wm-class:${wm_class}" "/size:${RDP_SIZE}" "/scale:${RDP_SCALE}" /floatbar
+    +dynamic-resolution -auto-reconnect -decorations +aero
+    "${app_args[@]}"
+  )
+
+  # 通过 /args-from:stdin 传参，避免密码出现在宿主机进程参数列表中
+  xfreerdp3 /args-from:stdin \
+    <<<"$(printf '%s\n' "${rdp_args[@]}")" \
+    >"$logfile" 2>&1 &
+  local xfreerdp_pid=$!
+  disown
+
+  # 等待窗口出现（无可用 WM 后端时只检查进程存活）
+  local backend
+  backend="$(wm_backend)"
+  if [[ "$backend" == "none" ]]; then
+    sleep 1
+    if kill -0 "$xfreerdp_pid" 2>/dev/null; then
+      echo "xfreerdp3 launched (PID: $xfreerdp_pid)"
+      rm -f "$logfile"
+      return 0
+    fi
+  else
+    for _ in $(seq 1 50); do
+      sleep 0.1
+      if ! kill -0 "$xfreerdp_pid" 2>/dev/null; then
+        notify "Error: xfreerdp3 crashed during startup!"
+        cat "$logfile"
+        rm -f "$logfile"
+        return 1
+      fi
+      local first_match
+      first_match="$(wm_windows "$wm_class" | head -1)"
+      local main_window="${first_match%%$'\t'*}"
+      local has_title="${first_match##*$'\t'}"
+      if [[ -n "$main_window" && "$has_title" == "true" ]]; then
+        if [[ "$hide_windows" == true ]]; then
+          while IFS=$'\t' read -r win_id win_has_title; do
+            [[ "$win_has_title" == "false" ]] && wm_hide "$win_id"
+          done < <(wm_windows "$wm_class")
+        fi
+        echo "RemoteApp launched successfully (PID: $xfreerdp_pid)"
+        rm -f "$logfile"
+        return 0
+      fi
+    done
+    # 窗口未及时匹配但进程仍存活：不阻断，让窗口自行出现
+    if kill -0 "$xfreerdp_pid" 2>/dev/null; then
+      echo "xfreerdp3 launched (PID: $xfreerdp_pid), window pending"
+      rm -f "$logfile"
+      return 0
+    fi
+  fi
+
+  cat "$logfile"
+  notify "Error: xfreerdp3 exited during startup!"
+  rm -f "$logfile"
+  return 1
+}
+
+usage() {
+  cat <<EOF
+Usage: win [OPTIONS] [APP]
+
+Launch Windows desktop or applications via RDP (runtime: $RUNTIME)
+
+Options:
+  --start      Start Windows container
+  --stop       Stop Windows container and kill all RDP sessions
+  --up         Recreate/update container via compose
+  --autostop   Check and auto-stop if idle for 10 minutes
+  --help, -h   Show this help message
+
+Runtime:
+  Set WIN_RUNTIME=podman (default) or docker in windows/.env,
+  or override per command: WIN_RUNTIME=docker win --start
+
+Examples:
+  win                                            # Launch Windows desktop
+  win pwsh                                       # Launch PowerShell
+  win 'C:\Program Files\App\app.exe'             # Launch custom app
+  win --start                                    # Just start the container
+  win --stop                                     # Stop container
+EOF
+}
+
+main() {
+  case "${1:-}" in
+    --start)    win_start ;;
+    --stop)     win_stop ;;
+    --up)       compose_up ;;
+    --autostop) win_autostop ;;
+    --help|-h)  usage ;;
+    '')         launch_app ;;
+    *)          launch_app "$1" ;;
+  esac
+}
+
+main "$@"
